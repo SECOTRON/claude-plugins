@@ -1,0 +1,1158 @@
+<title>Haard Dock Concepts</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+/>
+<style>
+  /* Layout: one shared finish bar, then three concept cards side by side (stacked on phones). */
+  :root {
+    --bg: #eeeeeb;
+    --card: #f7f7f5;
+    --ink: #1c1d1f;
+    --muted: #6a6c70;
+    --line: rgba(28, 29, 31, 0.1);
+    --accent: #3f6f8f;
+    --sel: rgba(63, 111, 143, 0.1);
+    --stage-hi: #fbfbfa;
+    --stage-lo: #dcdcd8;
+    --pro: #3d7a55;
+    --con: #a4553c;
+    --font-display: "Manrope", "Inter", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101113;
+      --card: #17181b;
+      --ink: #ececea;
+      --muted: #9a9ca1;
+      --line: rgba(236, 236, 234, 0.1);
+      --accent: #8cb8d6;
+      --sel: rgba(140, 184, 214, 0.12);
+      --stage-hi: #2a2c30;
+      --stage-lo: #141518;
+      --pro: #7fc49a;
+      --con: #e0957c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101113;
+    --card: #17181b;
+    --ink: #ececea;
+    --muted: #9a9ca1;
+    --line: rgba(236, 236, 234, 0.1);
+    --accent: #8cb8d6;
+    --sel: rgba(140, 184, 214, 0.12);
+    --stage-hi: #2a2c30;
+    --stage-lo: #141518;
+    --pro: #7fc49a;
+    --con: #e0957c;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-display);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 22px 36px;
+  }
+  .page {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: grid;
+    gap: 20px;
+  }
+  header {
+    display: grid;
+    gap: 6px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 3.6vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .lede {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 70ch;
+    line-height: 1.5;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 28px;
+    align-items: center;
+  }
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .label {
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px 7px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 500 13px var(--font-display);
+    cursor: pointer;
+  }
+  .opt.plain {
+    padding-left: 12px;
+  }
+  .opt:hover {
+    border-color: var(--accent);
+  }
+  .opt[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--sel);
+  }
+  .opt:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+    flex: none;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1080px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .concept {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+  }
+  .stage {
+    position: relative;
+    height: clamp(320px, 42vw, 440px);
+    background: radial-gradient(
+      110% 80% at 50% 30%,
+      var(--stage-hi),
+      var(--stage-lo)
+    );
+  }
+  @media (max-width: 1080px) {
+    .stage {
+      height: clamp(320px, 70vw, 480px);
+    }
+  }
+  .stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+  .tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .body {
+    padding: 18px 20px 20px;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .tagline {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  dt {
+    color: var(--muted);
+    font: 400 12px/1.6 var(--font-mono);
+  }
+  dd {
+    margin: 0;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 5px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 6px;
+  }
+  li::before {
+    font: 700 13px var(--font-mono);
+  }
+  li.pro::before {
+    content: "+";
+    color: var(--pro);
+  }
+  li.con::before {
+    content: "–";
+    color: var(--con);
+  }
+  .foot {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .fail {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Haard: three dock concepts</h1>
+    <p class="lede">
+      Each concept is a slim 10.1" screen slab with a speaker dock, in the Pixel
+      Tablet spirit. Drag any model to turn it. The finish and screen pickers
+      change all three at once.
+    </p>
+  </header>
+
+  <div class="bar">
+    <div class="group" role="group" aria-labelledby="lbl-finish">
+      <span class="label" id="lbl-finish">Finish</span
+      ><span id="opt-finish" class="group"></span>
+    </div>
+    <div class="group" role="group" aria-labelledby="lbl-screen">
+      <span class="label" id="lbl-screen">Screen</span
+      ><span id="opt-screen" class="group"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <article class="concept">
+      <div class="stage" id="stage-a"><span class="tag">A</span></div>
+      <div class="body">
+        <h2>Lean</h2>
+        <p class="tagline">
+          A removable slab leans on a soft knit speaker pebble and holds itself
+          with magnets. Lift it off and it runs on battery around the house.
+        </p>
+        <dl>
+          <dt>Slab</dt>
+          <dd>258 × 168 × 18 mm, computer + 2-cell battery inside</dd>
+          <dt>Dock</dt>
+          <dd>240 × 90 × 55 mm, 2 speakers, mics, pogo-pin charging</dd>
+          <dt>Footprint</dt>
+          <dd>260 × 115 mm, 176 mm tall</dd>
+        </dl>
+        <ul>
+          <li class="pro">Closest to a real tablet: grab it and go</li>
+          <li class="pro">Very soft, friendly shape</li>
+          <li class="con">
+            Thickest slab, because the computer and battery are inside
+          </li>
+          <li class="con">Hardest build: battery charging and pogo pins</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="concept">
+      <div class="stage" id="stage-b"><span class="tag">B</span></div>
+      <div class="body">
+        <h2>Cradle</h2>
+        <p class="tagline">
+          An ultra-thin screen stands upright in a pill-shaped knit speaker. All
+          the electronics live in the pill.
+        </p>
+        <dl>
+          <dt>Slab</dt>
+          <dd>258 × 168 × 11 mm, display and touch only</dd>
+          <dt>Dock</dt>
+          <dd>Ø 84 × 240 mm pill: computer, 2 speakers, mics</dd>
+          <dt>Footprint</dt>
+          <dd>240 × 84 mm, 232 mm tall</dd>
+        </dl>
+        <ul>
+          <li class="pro">Thinnest screen, and the smallest footprint</li>
+          <li class="pro">Simple build, no battery</li>
+          <li class="con">
+            Screen stays docked (lifts out only with its cable)
+          </li>
+          <li class="con">Tallest of the three</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="concept">
+      <div class="stage" id="stage-c"><span class="tag">C</span></div>
+      <div class="body">
+        <h2>Float</h2>
+        <p class="tagline">
+          A metal plinth with a front speaker grille. The slab floats above it
+          on one hinge arm, so you can tilt it from upright to almost flat.
+        </p>
+        <dl>
+          <dt>Slab</dt>
+          <dd>258 × 168 × 12 mm on a friction hinge, 0–25° tilt</dd>
+          <dt>Plinth</dt>
+          <dd>260 × 100 × 30 mm: computer, 2 speakers, mics</dd>
+          <dt>Footprint</dt>
+          <dd>260 × 100 mm, 205 mm tall</dd>
+        </dl>
+        <ul>
+          <li class="pro">Most premium and stable, adjustable tilt</li>
+          <li class="pro">Plinth fits an Orange Pi 5 with room for airflow</li>
+          <li class="con">Not removable</li>
+          <li class="con">
+            Metal arm needs a bent aluminium part (laser-cut service)
+          </li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <p class="foot">
+    Reply in chat with A, B or C, plus anything you'd change. I'll then build
+    the full CAD, a detailed render and the Orange Pi 5 version for it.
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script>
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const FINISHES = {
+      chalk: {
+        name: "Chalk",
+        body: "#e6e3dc",
+        fabric: "#d4d0c8",
+        metal: "#c9c9c7",
+      },
+      sand: {
+        name: "Sand",
+        body: "#cdbfa8",
+        fabric: "#bcae96",
+        metal: "#c2ae8f",
+      },
+      sage: {
+        name: "Sage",
+        body: "#9aa592",
+        fabric: "#86927f",
+        metal: "#9ea596",
+      },
+      graphite: {
+        name: "Graphite",
+        body: "#3b3d41",
+        fabric: "#45474b",
+        metal: "#55575c",
+      },
+    };
+    const SCREENS = {
+      dark: "Dashboard",
+      light: "Light",
+      photo: "Photo frame",
+      off: "Off",
+    };
+    const state = { finish: "chalk", screen: "dark" };
+
+    function buildOpts(id, map, key, dot) {
+      const box = document.getElementById(id);
+      for (const [k, v] of Object.entries(map)) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.id = id + "-" + k;
+        b.className = "opt" + (dot ? "" : " plain");
+        b.setAttribute("aria-pressed", String(state[key] === k));
+        if (dot) {
+          const d = document.createElement("span");
+          d.className = "dot";
+          d.style.background = v.body;
+          b.append(d);
+        }
+        b.append(typeof v === "string" ? v : v.name);
+        b.addEventListener("click", () => {
+          state[key] = k;
+          box
+            .querySelectorAll("button")
+            .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          key === "finish" ? applyFinish() : drawScreen();
+        });
+        box.append(b);
+      }
+    }
+    buildOpts("opt-finish", FINISHES, "finish", true);
+    buildOpts("opt-screen", SCREENS, "screen");
+
+    const stagesEl = ["stage-a", "stage-b", "stage-c"].map((id) =>
+      document.getElementById(id),
+    );
+    if (!window.THREE || !THREE.OrbitControls || !THREE.RoundedBoxGeometry) {
+      stagesEl.forEach((s) =>
+        s.insertAdjacentHTML(
+          "beforeend",
+          '<div class="fail">The 3D library did not load. Check your connection and reload.</div>',
+        ),
+      );
+      return;
+    }
+
+    // ---------- shared screen canvas ----------
+    const sc = document.createElement("canvas");
+    sc.width = 1280;
+    sc.height = 800;
+    const sx = sc.getContext("2d");
+    const screenTex = new THREE.CanvasTexture(sc);
+    screenTex.encoding = THREE.sRGBEncoding;
+    const F = "Manrope, Inter, system-ui, sans-serif";
+    const rr = (x, y, w, h, r) => {
+      sx.beginPath();
+      sx.roundRect ? sx.roundRect(x, y, w, h, r) : sx.rect(x, y, w, h);
+    };
+    const text = (t, x, y, size, color, weight = 500, align = "left") => {
+      sx.font = `${weight} ${size}px ${F}`;
+      sx.fillStyle = color;
+      sx.textAlign = align;
+      sx.fillText(t, x, y);
+    };
+    function now() {
+      const d = new Date();
+      let date = d.toLocaleDateString("nl-BE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      });
+      return {
+        time: d.toLocaleTimeString("nl-BE", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        date: date[0].toUpperCase() + date.slice(1),
+      };
+    }
+    function drawDashboard(dark) {
+      const P = dark
+        ? {
+            a: "#24272d",
+            b: "#0f1114",
+            card: "rgba(44,48,55,0.9)",
+            fg: "#eef0f2",
+            mut: "#9aa1a9",
+            acc: "#8cb8d6",
+            amb: "#e8b86a",
+            sage: "#9fc0a2",
+            track: "rgba(255,255,255,0.1)",
+            off: "rgba(255,255,255,0.08)",
+          }
+        : {
+            a: "#fbfbfa",
+            b: "#e5e6e3",
+            card: "rgba(255,255,255,0.96)",
+            fg: "#1c1d1f",
+            mut: "#6f737a",
+            acc: "#3f6f8f",
+            amb: "#d79a3f",
+            sage: "#5f8f6a",
+            track: "rgba(0,0,0,0.08)",
+            off: "rgba(0,0,0,0.06)",
+          };
+      const g = sx.createRadialGradient(200, 0, 50, 400, 300, 1200);
+      g.addColorStop(0, P.a);
+      g.addColorStop(1, P.b);
+      sx.fillStyle = g;
+      sx.fillRect(0, 0, 1280, 800);
+      const { time, date } = now();
+      const card = (x, y, w, h) => {
+        rr(x, y, w, h, 28);
+        sx.fillStyle = P.card;
+        sx.fill();
+      };
+      const icon = (x, y, c, on) => {
+        sx.beginPath();
+        sx.arc(x, y, 26, 0, 7);
+        sx.fillStyle = on ? c + "33" : P.off;
+        sx.fill();
+        sx.beginPath();
+        sx.arc(x, y, 9, 0, 7);
+        sx.fillStyle = on ? c : P.mut;
+        sx.fill();
+      };
+      text(time, 44, 176, 148, P.fg, 300);
+      text(date, 50, 226, 26, P.mut);
+      card(48, 262, 352, 214);
+      sx.beginPath();
+      sx.arc(318, 330, 30, 0, 7);
+      sx.arc(352, 340, 24, 0, 7);
+      sx.arc(290, 346, 20, 0, 7);
+      sx.fillStyle = P.mut + "77";
+      sx.fill();
+      text("4°", 76, 360, 76, P.fg, 300);
+      text("Bewolkt · Gent", 80, 400, 20, P.mut);
+      [
+        ["di", "6°"],
+        ["wo", "8°"],
+        ["do", "5°"],
+        ["vr", "3°"],
+      ].forEach(([d, t], i) => {
+        text(d, 92 + i * 82, 440, 17, P.mut, 500, "center");
+        text(t, 92 + i * 82, 464, 19, P.fg, 700, "center");
+      });
+      card(48, 492, 352, 260);
+      text("VANDAAG", 76, 532, 15, P.mut, 700);
+      [
+        ["09:30", "Pakje ophalen", P.acc],
+        ["12:30", "Lunch met Sam", P.sage],
+        ["16:00", "Zwemles", P.amb],
+        ["19:30", "Voetbal op tv", P.mut],
+      ].forEach(([t, l, c], i) => {
+        const y = 576 + i * 46;
+        rr(76, y - 22, 5, 30, 3);
+        sx.fillStyle = c;
+        sx.fill();
+        text(t, 94, y, 18, P.mut);
+        text(l, 160, y, 20, P.fg);
+      });
+      card(428, 48, 424, 194);
+      icon(480, 100, P.amb, true);
+      text("Woonkamer", 526, 94, 24, P.fg, 700);
+      text("Aan · 80%", 526, 124, 18, P.mut);
+      rr(452, 160, 376, 16, 8);
+      sx.fillStyle = P.track;
+      sx.fill();
+      rr(452, 160, 300, 16, 8);
+      sx.fillStyle = P.amb;
+      sx.fill();
+      text("Sfeer: Avond", 452, 216, 17, P.mut);
+      card(428, 258, 424, 96);
+      icon(480, 306, P.amb, false);
+      text("Keuken", 526, 300, 24, P.fg, 700);
+      text("Uit", 526, 330, 18, P.mut);
+      card(428, 370, 424, 124);
+      icon(480, 420, "#d9895a", true);
+      text("Verwarming", 526, 414, 24, P.fg, 700);
+      text("Verwarmen naar 21°", 526, 444, 18, P.mut);
+      text("20.5°", 828, 428, 40, P.fg, 300, "right");
+      [
+        ["Opstaan", P.amb],
+        ["Weggaan", P.sage],
+      ].forEach(([l, c], i) => {
+        const x = 428 + i * 220;
+        card(x, 510, 204, 96);
+        icon(x + 50, 558, c, true);
+        text(l, x + 92, 566, 21, P.fg, 700);
+      });
+      card(428, 622, 424, 130);
+      icon(480, 672, P.acc, true);
+      text("Rolluiken", 526, 666, 24, P.fg, 700);
+      text("Open · 100%", 526, 696, 18, P.mut);
+      card(880, 48, 352, 372);
+      const art = sx.createLinearGradient(904, 72, 1208, 252);
+      art.addColorStop(0, "#e8b86a");
+      art.addColorStop(0.55, "#3f6f8f");
+      art.addColorStop(1, "#1f2433");
+      rr(904, 72, 304, 180, 18);
+      sx.fillStyle = art;
+      sx.fill();
+      text("Nu speelt · Woonkamer", 904, 286, 15, P.mut, 700);
+      text("Late Light", 904, 320, 28, P.fg, 700);
+      text("Northern Rooms", 904, 348, 18, P.mut);
+      rr(904, 364, 304, 6, 3);
+      sx.fillStyle = P.track;
+      sx.fill();
+      rr(904, 364, 120, 6, 3);
+      sx.fillStyle = P.acc;
+      sx.fill();
+      sx.fillStyle = P.fg;
+      const tri = (x, dir) => {
+        sx.beginPath();
+        sx.moveTo(x, 386);
+        sx.lineTo(x, 406);
+        sx.lineTo(x + dir * 14, 396);
+        sx.closePath();
+        sx.fill();
+      };
+      tri(996, -1);
+      sx.fillRect(978, 386, 3, 20);
+      sx.beginPath();
+      sx.arc(1056, 396, 26, 0, 7);
+      sx.fillStyle = P.off;
+      sx.fill();
+      sx.fillStyle = P.fg;
+      sx.fillRect(1048, 385, 5, 22);
+      sx.fillRect(1059, 385, 5, 22);
+      tri(1116, 1);
+      sx.fillRect(1131, 386, 3, 20);
+      card(880, 436, 352, 316);
+      sx.save();
+      rr(896, 452, 320, 236, 18);
+      sx.clip();
+      const cam = sx.createLinearGradient(0, 452, 0, 688);
+      cam.addColorStop(0, "#1d2430");
+      cam.addColorStop(1, "#3a3229");
+      sx.fillStyle = cam;
+      sx.fillRect(896, 452, 320, 236);
+      sx.fillStyle = "#4a3a2c";
+      sx.fillRect(1000, 500, 110, 188);
+      sx.fillStyle = "#6b5440";
+      sx.fillRect(1010, 510, 90, 178);
+      const lamp = sx.createRadialGradient(1140, 520, 4, 1140, 520, 120);
+      lamp.addColorStop(0, "rgba(255,214,150,0.9)");
+      lamp.addColorStop(1, "rgba(255,214,150,0)");
+      sx.fillStyle = lamp;
+      sx.fillRect(896, 452, 320, 236);
+      sx.fillStyle = "#555";
+      sx.fillRect(896, 660, 320, 28);
+      sx.restore();
+      sx.beginPath();
+      sx.arc(912, 724, 7, 0, 7);
+      sx.fillStyle = "#d65a4a";
+      sx.fill();
+      text("Voordeur · live", 928, 731, 19, P.fg, 700);
+    }
+    function drawPhoto() {
+      const g = sx.createLinearGradient(0, 0, 0, 800);
+      g.addColorStop(0, "#26314a");
+      g.addColorStop(0.45, "#c98e6a");
+      g.addColorStop(0.62, "#f2c58f");
+      sx.fillStyle = g;
+      sx.fillRect(0, 0, 1280, 800);
+      const sun = sx.createRadialGradient(820, 470, 10, 820, 470, 220);
+      sun.addColorStop(0, "rgba(255,236,200,1)");
+      sun.addColorStop(0.15, "rgba(255,220,170,0.9)");
+      sun.addColorStop(1, "rgba(255,200,150,0)");
+      sx.fillStyle = sun;
+      sx.fillRect(0, 0, 1280, 800);
+      [
+        ["#a77560", 470, 40, 0.004],
+        ["#7d5547", 530, 55, 0.006],
+        ["#553a35", 600, 50, 0.009],
+        ["#2f2224", 680, 40, 0.013],
+      ].forEach(([c, base, amp, f], k) => {
+        sx.beginPath();
+        sx.moveTo(0, 800);
+        for (let x = 0; x <= 1280; x += 8)
+          sx.lineTo(
+            x,
+            base -
+              amp * Math.sin(x * f + k * 1.7) -
+              amp * 0.4 * Math.sin(x * f * 2.7 + k),
+          );
+        sx.lineTo(1280, 800);
+        sx.closePath();
+        sx.fillStyle = c;
+        sx.fill();
+      });
+      const { time, date } = now();
+      text(time, 56, 700, 96, "rgba(255,248,238,0.96)", 300);
+      text(date + "  ·  4° Gent", 62, 744, 24, "rgba(255,248,238,0.78)");
+    }
+    function drawScreen() {
+      if (state.screen === "off") {
+        sx.fillStyle = "#030303";
+        sx.fillRect(0, 0, 1280, 800);
+      } else if (state.screen === "photo") drawPhoto();
+      else drawDashboard(state.screen === "dark");
+      screenTex.needsUpdate = true;
+      stages.forEach((s) => (s.dirty = true));
+    }
+
+    // ---------- shared textures ----------
+    function knitTexture() {
+      const N = 512,
+        cw = 8,
+        ch = 10;
+      const c = document.createElement("canvas");
+      c.width = c.height = N;
+      const x = c.getContext("2d");
+      x.fillStyle = "#6e6e6e";
+      x.fillRect(0, 0, N, N);
+      let seed = 11;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let j = 0; j < N / ch; j++)
+        for (let i = 0; i < N / cw; i++) {
+          const v = 200 + Math.round((rnd() - 0.5) * 34),
+            px = i * cw,
+            py = j * ch;
+          for (const side of [-1, 1]) {
+            const g = x.createLinearGradient(px, py, px + cw, py + ch);
+            g.addColorStop(0, `rgb(${v - 70},${v - 70},${v - 70})`);
+            g.addColorStop(0.5, `rgb(${v},${v},${v})`);
+            g.addColorStop(1, `rgb(${v - 60},${v - 60},${v - 60})`);
+            x.fillStyle = g;
+            x.beginPath();
+            const cx = px + cw / 2;
+            x.ellipse(
+              cx + side * cw * 0.22,
+              py + ch / 2,
+              cw * 0.26,
+              ch * 0.58,
+              side * 0.5,
+              0,
+              7,
+            );
+            x.fill();
+          }
+        }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(1 / 4.5, 1 / 4.5);
+      return t;
+    }
+    function contactTexture() {
+      const c = document.createElement("canvas");
+      c.width = c.height = 256;
+      const x = c.getContext("2d");
+      const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+      g.addColorStop(0, "rgba(0,0,0,0.55)");
+      g.addColorStop(0.45, "rgba(0,0,0,0.22)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = g;
+      x.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+    function grilleTexture() {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 64;
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff";
+      for (let i = 0; i < 128; i++)
+        for (let j = 0; j < 4; j++) {
+          x.beginPath();
+          x.arc(4 + i * 8 + (j % 2) * 4, 8 + j * 16, 2.4, 0, 7);
+          x.fill();
+        }
+      return new THREE.CanvasTexture(c);
+    }
+    const knit = knitTexture(),
+      contact = contactTexture(),
+      grille = grilleTexture();
+
+    // ---------- shared materials ----------
+    const M = {
+      body: new THREE.MeshPhysicalMaterial({
+        roughness: 0.55,
+        metalness: 0,
+        clearcoat: 0.15,
+        clearcoatRoughness: 0.6,
+      }),
+      fabric: new THREE.MeshPhysicalMaterial({
+        map: knit,
+        bumpMap: knit,
+        bumpScale: 0.05,
+        roughness: 1,
+        sheen: 1,
+        sheenRoughness: 0.55,
+        sheenColor: new THREE.Color(0xffffff),
+      }),
+      metal: new THREE.MeshPhysicalMaterial({
+        metalness: 1,
+        roughness: 0.32,
+        clearcoat: 0.2,
+      }),
+      glass: new THREE.MeshPhysicalMaterial({
+        color: 0x050506,
+        roughness: 0.04,
+        metalness: 0,
+        clearcoat: 1,
+        clearcoatRoughness: 0.02,
+      }),
+      ui: new THREE.MeshPhysicalMaterial({
+        color: 0x000000,
+        emissive: 0xffffff,
+        emissiveMap: screenTex,
+        roughness: 0.04,
+        clearcoat: 1,
+        clearcoatRoughness: 0.02,
+        toneMapped: false,
+      }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.7 }),
+      grille: new THREE.MeshStandardMaterial({
+        color: 0x0d0d0e,
+        roughness: 0.8,
+        transparent: true,
+        alphaMap: grille,
+        alphaTest: 0.4,
+      }),
+      shadow: new THREE.ShadowMaterial({ opacity: 0.16 }),
+      contact: new THREE.MeshBasicMaterial({
+        map: contact,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    };
+    function applyFinish() {
+      const f = FINISHES[state.finish];
+      M.body.color.set(f.body);
+      M.fabric.color.set(f.fabric).multiplyScalar(1.45);
+      M.fabric.sheenColor.set(f.fabric).lerp(new THREE.Color(0xffffff), 0.5);
+      M.metal.color.set(f.metal);
+      stages.forEach((s) => (s.dirty = true));
+    }
+
+    // ---------- geometry helpers (units: cm, Y up, front = +Z) ----------
+    function roundRect(w, h, r) {
+      const s = new THREE.Shape(),
+        x = -w / 2,
+        y = -h / 2;
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+      s.lineTo(x + w, y + h - r);
+      s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+      s.lineTo(x + r, y + h);
+      s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
+      s.lineTo(x, y + r);
+      s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+      return s;
+    }
+    // Slab: centred at origin, glass front facing +Z.
+    function slab(w, h, t, back = M.body) {
+      const g = new THREE.Group();
+      const bev = Math.min(t * 0.42, 0.45);
+      const geo = new THREE.ExtrudeGeometry(
+        roundRect(w - 2 * bev, h - 2 * bev, 1.25 - bev),
+        {
+          depth: t - 2 * bev,
+          bevelEnabled: true,
+          bevelThickness: bev,
+          bevelSize: bev,
+          bevelSegments: 8,
+          curveSegments: 24,
+        },
+      );
+      geo.translate(0, 0, -(t - 2 * bev) / 2);
+      const body = new THREE.Mesh(geo, back);
+      body.castShadow = body.receiveShadow = true;
+      g.add(body);
+      const glass = new THREE.Mesh(
+        new THREE.ShapeGeometry(
+          roundRect(
+            w - 2 * bev - 0.08,
+            h - 2 * bev - 0.08,
+            Math.max(1.25 - bev - 0.04, 0.2),
+          ),
+          24,
+        ),
+        M.glass,
+      );
+      glass.position.z = t / 2 + 0.003;
+      g.add(glass);
+      const ui = new THREE.Mesh(new THREE.PlaneGeometry(21.7, 13.56), M.ui);
+      ui.position.z = t / 2 + 0.006;
+      g.add(ui);
+      // tiny camera dot in the top bezel
+      const cam = new THREE.Mesh(
+        new THREE.CircleGeometry(0.12, 20),
+        new THREE.MeshStandardMaterial({
+          color: 0x1a2230,
+          roughness: 0.1,
+          metalness: 0.5,
+        }),
+      );
+      cam.position.set(0, h / 2 - 0.85, t / 2 + 0.007);
+      g.add(cam);
+      return g;
+    }
+    const deg = (d) => (d * Math.PI) / 180;
+
+    // ---------- concepts ----------
+    function conceptLean() {
+      const g = new THREE.Group();
+      const w = 25.8,
+        h = 16.8,
+        t = 1.8,
+        a = deg(16);
+      const s = slab(w, h, t);
+      s.rotation.x = -a;
+      const cy = (h / 2) * Math.cos(a) + (t / 2) * Math.sin(a) + 0.35;
+      s.position.set(0, cy, 1.2);
+      g.add(s);
+      // dock pebble: fabric bar with soft round ends, front touches the slab back mid-height
+      const Hd = 5.5,
+        Dd = 9,
+        L = 24,
+        yb = Hd * 0.62;
+      const ly = (yb - cy) / Math.cos(a) + (t / 2) * Math.tan(a);
+      const zBack = 1.2 - ly * Math.sin(a) - (t / 2) * Math.cos(a);
+      const dock = new THREE.Mesh(
+        new THREE.RoundedBoxGeometry(L, Hd, Dd, 10, Hd / 2 - 0.1),
+        M.fabric,
+      );
+      dock.position.y = Hd / 2;
+      dock.castShadow = dock.receiveShadow = true;
+      dock.position.z = zBack - Dd / 2 + 0.1;
+      g.add(dock);
+      return { group: g, target: new THREE.Vector3(0, 7.5, -1.5), dist: 74 };
+    }
+    function conceptCradle() {
+      const g = new THREE.Group();
+      const R = 4.2,
+        L = 24,
+        w = 25.8,
+        h = 16.8,
+        t = 1.1,
+        a = deg(9),
+        sink = 2.2;
+      const pill = new THREE.Mesh(
+        new THREE.CapsuleGeometry(R, L - 2 * R, 24, 64),
+        M.fabric,
+      );
+      pill.rotation.z = Math.PI / 2;
+      pill.position.y = R;
+      pill.castShadow = pill.receiveShadow = true;
+      g.add(pill);
+      const slot = new THREE.Mesh(
+        new THREE.RoundedBoxGeometry(22.6, 0.5, t + 0.5, 3, 0.22),
+        M.metal,
+      );
+      slot.position.set(0, 2 * R - 0.12, -0.35);
+      slot.rotation.x = -a;
+      slot.castShadow = true;
+      g.add(slot);
+      const s = slab(w, h, t);
+      s.rotation.x = -a;
+      s.position.set(
+        0,
+        2 * R - sink + (h / 2) * Math.cos(a),
+        -0.35 - (h / 2) * Math.sin(a) + 0.2,
+      );
+      g.add(s);
+      return { group: g, target: new THREE.Vector3(0, 11, -1), dist: 82 };
+    }
+    function conceptFloat() {
+      const g = new THREE.Group();
+      const w = 25.8,
+        h = 16.8,
+        t = 1.2,
+        a = deg(12),
+        Hp = 3.0,
+        Dp = 10,
+        Lp = 26;
+      const plinth = new THREE.Mesh(
+        new THREE.RoundedBoxGeometry(Lp, Hp, Dp, 6, 0.8),
+        M.metal,
+      );
+      plinth.position.y = Hp / 2;
+      plinth.castShadow = plinth.receiveShadow = true;
+      g.add(plinth);
+      const gr = new THREE.Mesh(new THREE.PlaneGeometry(22, 1.0), M.grille);
+      gr.position.set(0, Hp / 2, Dp / 2 + 0.003);
+      g.add(gr);
+      const led = new THREE.Mesh(
+        new THREE.CircleGeometry(0.1, 16),
+        new THREE.MeshBasicMaterial({ color: 0x8cd0ff, toneMapped: false }),
+      );
+      led.position.set(11.9, Hp / 2, Dp / 2 + 0.004);
+      g.add(led);
+      // arm and hinge
+      const hingeY = 11.6,
+        hingeZ = -2.4;
+      const arm = new THREE.Mesh(
+        new THREE.RoundedBoxGeometry(5, hingeY - Hp + 0.6, 0.6, 4, 0.25),
+        M.metal,
+      );
+      arm.position.set(0, Hp + (hingeY - Hp) / 2 - 0.3, hingeZ - 0.3);
+      arm.castShadow = true;
+      g.add(arm);
+      const hinge = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5, 0.5, 6, 32),
+        M.metal,
+      );
+      hinge.rotation.z = Math.PI / 2;
+      hinge.position.set(0, hingeY, hingeZ);
+      hinge.castShadow = true;
+      g.add(hinge);
+      const s = slab(w, h, t);
+      s.rotation.x = -a;
+      s.position.set(0, hingeY + 0.4, hingeZ + 0.5 + t / 2 + 0.05);
+      g.add(s);
+      return { group: g, target: new THREE.Vector3(0, 9.5, 0), dist: 78 };
+    }
+
+    // ---------- stages ----------
+    const stages = [];
+    function makeStage(el, build, startAngle) {
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      } catch (e) {
+        el.insertAdjacentHTML(
+          "beforeend",
+          '<div class="fail">This browser cannot show WebGL.</div>',
+        );
+        return;
+      }
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.VSMShadowMap;
+      renderer.setClearColor(0x000000, 0);
+      el.prepend(renderer.domElement);
+      const scene = new THREE.Scene();
+      const pm = new THREE.PMREMGenerator(renderer);
+      scene.environment = pm.fromScene(
+        new THREE.RoomEnvironment(),
+        0.03,
+      ).texture;
+      const { group, target, dist } = build();
+      scene.add(group);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 0.25));
+      const key = new THREE.DirectionalLight(0xfff5ea, 1.25);
+      key.position.set(-18, 40, 26);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      Object.assign(key.shadow.camera, {
+        left: -24,
+        right: 24,
+        top: 24,
+        bottom: -24,
+        near: 5,
+        far: 120,
+      });
+      key.shadow.radius = 14;
+      key.shadow.blurSamples = 20;
+      key.shadow.bias = -0.0004;
+      scene.add(key);
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(200, 200),
+        M.shadow,
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+      const blob = new THREE.Mesh(new THREE.PlaneGeometry(34, 16), M.contact);
+      blob.rotation.x = -Math.PI / 2;
+      blob.position.y = 0.01;
+      scene.add(blob);
+      const camera = new THREE.PerspectiveCamera(24, 1, 1, 400);
+      camera.position.set(
+        Math.sin(startAngle) * dist,
+        dist * 0.34,
+        Math.cos(startAngle) * dist,
+      );
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.copy(target);
+      controls.enableDamping = true;
+      controls.enablePan = false;
+      controls.minDistance = dist * 0.6;
+      controls.maxDistance = dist * 1.6;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.autoRotate = !reduce;
+      controls.autoRotateSpeed = 0.45;
+      const st = {
+        el,
+        renderer,
+        scene,
+        camera,
+        controls,
+        visible: true,
+        dirty: true,
+      };
+      controls.addEventListener("start", () => (controls.autoRotate = false));
+      controls.addEventListener("change", () => (st.dirty = true));
+      const resize = () => {
+        const w = el.clientWidth,
+          h = el.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.fov = w / h < 1 ? 32 : 24;
+        camera.updateProjectionMatrix();
+        st.dirty = true;
+      };
+      new ResizeObserver(resize).observe(el);
+      resize();
+      new IntersectionObserver((es) =>
+        es.forEach((e) => (st.visible = e.isIntersecting)),
+      ).observe(el);
+      stages.push(st);
+    }
+    makeStage(stagesEl[0], conceptLean, deg(32));
+    makeStage(stagesEl[1], conceptCradle, deg(32));
+    makeStage(stagesEl[2], conceptFloat, deg(32));
+    applyFinish();
+    drawScreen();
+    if (document.fonts)
+      document.fonts
+        .load(`300 100px ${F}`)
+        .then(drawScreen)
+        .catch(() => {});
+    setInterval(drawScreen, 20000);
+
+    (function loop() {
+      for (const s of stages) {
+        if (!s.visible) continue;
+        s.controls.update();
+        if (s.dirty || s.controls.autoRotate) {
+          s.renderer.render(s.scene, s.camera);
+          s.dirty = false;
+        }
+      }
+      requestAnimationFrame(loop);
+    })();
+  })();
+</script>
