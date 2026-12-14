@@ -1,0 +1,1039 @@
+<title>Haard Handle Variants</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+/>
+<style>
+  /* Layout: shared control bar, then a 2x2 grid of variant cards (one column on phones). */
+  :root {
+    --bg: #eeeeeb;
+    --card: #f7f7f5;
+    --ink: #1c1d1f;
+    --muted: #64676c;
+    --line: rgba(28, 29, 31, 0.1);
+    --accent: #3f6f8f;
+    --sel: rgba(63, 111, 143, 0.1);
+    --stage-hi: #fbfbfa;
+    --stage-lo: #d9d9d5;
+    --pro: #3d7a55;
+    --con: #a4553c;
+    --font-display: "Manrope", "Inter", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101113;
+      --card: #17181b;
+      --ink: #ececea;
+      --muted: #9a9ca1;
+      --line: rgba(236, 236, 234, 0.1);
+      --accent: #8cb8d6;
+      --sel: rgba(140, 184, 214, 0.12);
+      --stage-hi: #2b2d31;
+      --stage-lo: #131417;
+      --pro: #7fc49a;
+      --con: #e0957c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101113;
+    --card: #17181b;
+    --ink: #ececea;
+    --muted: #9a9ca1;
+    --line: rgba(236, 236, 234, 0.1);
+    --accent: #8cb8d6;
+    --sel: rgba(140, 184, 214, 0.12);
+    --stage-hi: #2b2d31;
+    --stage-lo: #131417;
+    --pro: #7fc49a;
+    --con: #e0957c;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-display);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 22px 36px;
+  }
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    gap: 18px;
+  }
+  header {
+    display: grid;
+    gap: 6px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 3.6vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .lede {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 74ch;
+    line-height: 1.5;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 26px;
+    align-items: center;
+  }
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .label {
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px 7px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 500 13px var(--font-display);
+    cursor: pointer;
+  }
+  .opt.plain {
+    padding-left: 12px;
+  }
+  .opt:hover {
+    border-color: var(--accent);
+  }
+  .opt[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--sel);
+  }
+  .opt:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+    flex: none;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .v {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+  }
+  .stage {
+    position: relative;
+    height: clamp(300px, 34vw, 420px);
+    background: radial-gradient(
+      110% 80% at 50% 28%,
+      var(--stage-hi),
+      var(--stage-lo)
+    );
+  }
+  @media (max-width: 900px) {
+    .stage {
+      height: clamp(300px, 74vw, 460px);
+    }
+  }
+  .stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+  .tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .body {
+    padding: 16px 20px 20px;
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .tagline {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 5px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 6px;
+  }
+  li::before {
+    font: 700 13px var(--font-mono);
+  }
+  li.pro::before {
+    content: "+";
+    color: var(--pro);
+  }
+  li.con::before {
+    content: "–";
+    color: var(--con);
+  }
+  .foot {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 80ch;
+  }
+  .fail {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Haard Lean: handle variants</h1>
+    <p class="lede">
+      Four ways to carry the screen around the house. In every variant the
+      grip-sensor pads sit inside the handle, so holding the handle is what
+      unlocks the dock magnets.
+    </p>
+  </header>
+
+  <div class="bar">
+    <div class="group">
+      <span class="label">View</span>
+      <button
+        class="opt plain"
+        id="btn-docked"
+        type="button"
+        aria-pressed="true"
+      >
+        Docked
+      </button>
+      <button
+        class="opt plain"
+        id="btn-hand"
+        type="button"
+        aria-pressed="false"
+      >
+        In hand
+      </button>
+    </div>
+    <div class="group" role="group" aria-labelledby="lbl-finish">
+      <span class="label" id="lbl-finish">Finish</span
+      ><span id="opt-finish" class="group"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <article class="v">
+      <div class="stage" id="stage-roll"><span class="tag">1</span></div>
+      <div class="body">
+        <h2>Roll</h2>
+        <p class="tagline">
+          A knit-wrapped roll along the bottom of the back holds both batteries.
+          Carry it by the roll like a book by its spine. Docked, the roll is the
+          foot it stands on.
+        </p>
+        <ul>
+          <li class="pro">
+            Most comfortable grip, and the weight sits in your hand
+          </li>
+          <li class="pro">Room for larger cells: about 4 h on battery</li>
+          <li class="con">Bottom edge is 34 mm thick</li>
+          <li class="con">Dock face needs a shallow groove for the roll</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="v">
+      <div class="stage" id="stage-loop"><span class="tag">2</span></div>
+      <div class="body">
+        <h2>Loop</h2>
+        <p class="tagline">
+          A knit strap across the back, in the same fabric as the dock. Slide
+          your hand in and hold it one-handed while you cook or walk around.
+        </p>
+        <ul>
+          <li class="pro">One-handed, you can't drop it</li>
+          <li class="pro">Strap clips off for washing or a colour change</li>
+          <li class="con">Fabric picks up kitchen dirt</li>
+          <li class="con">Sticks out 12 mm at the back above the dock</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="v">
+      <div class="stage" id="stage-bail"><span class="tag">3</span></div>
+      <div class="body">
+        <h2>Bail</h2>
+        <p class="tagline">
+          A thin aluminium bail folds flat into the back. Flip it up and carry
+          the screen like a small case. Flip it halfway and it becomes a
+          kickstand away from the dock.
+        </p>
+        <ul>
+          <li class="pro">Doubles as a kickstand anywhere in the house</li>
+          <li class="pro">Almost invisible when folded</li>
+          <li class="con">Needs two friction hinges and a bent rod</li>
+          <li class="con">Metal handle is cold and hard in the hand</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="v">
+      <div class="stage" id="stage-halo"><span class="tag">4</span></div>
+      <div class="body">
+        <h2>Halo</h2>
+        <p class="tagline">
+          A finger slot cut through a band above the screen, like a vintage
+          portable radio. Nothing sticks out at the back and nothing moves.
+        </p>
+        <ul>
+          <li class="pro">Simplest build, no moving parts</li>
+          <li class="pro">Most recognisable silhouette</li>
+          <li class="con">Screen is 34 mm taller overall</li>
+          <li class="con">
+            The extra band above the screen makes it top-heavy
+          </li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <p class="foot">
+    Drag any model to turn it. Tell me which handle you like (or a mix, for
+    example the Roll with a Halo slot), and I'll fold it into the Lean design.
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script>
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const FINISHES = {
+      chalk: { name: "Chalk", body: "#e6e3dc", fabric: "#d4d0c8" },
+      sand: { name: "Sand", body: "#cdbfa8", fabric: "#bcae96" },
+      sage: { name: "Sage", body: "#9aa592", fabric: "#86927f" },
+      graphite: { name: "Graphite", body: "#3b3d41", fabric: "#45474b" },
+    };
+    const state = { finish: "chalk", hand: 0, handTarget: 0 };
+    const ids = ["roll", "loop", "bail", "halo"];
+    const els = ids.map((i) => document.getElementById("stage-" + i));
+
+    const box = document.getElementById("opt-finish");
+    for (const [k, v] of Object.entries(FINISHES)) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.id = "finish-" + k;
+      b.setAttribute("aria-pressed", String(k === state.finish));
+      const d = document.createElement("span");
+      d.className = "dot";
+      d.style.background = v.body;
+      b.append(d, v.name);
+      b.addEventListener("click", () => {
+        state.finish = k;
+        box
+          .querySelectorAll("button")
+          .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        applyFinish();
+      });
+      box.append(b);
+    }
+    const bDock = document.getElementById("btn-docked"),
+      bHand = document.getElementById("btn-hand");
+    const setView = (h) => {
+      state.handTarget = h;
+      bDock.setAttribute("aria-pressed", String(!h));
+      bHand.setAttribute("aria-pressed", String(!!h));
+    };
+    bDock.addEventListener("click", () => setView(0));
+    bHand.addEventListener("click", () => setView(1));
+
+    if (!window.THREE || !THREE.OrbitControls || !THREE.RoundedBoxGeometry) {
+      els.forEach((s) =>
+        s.insertAdjacentHTML(
+          "beforeend",
+          '<div class="fail">The 3D library did not load. Check your connection and reload.</div>',
+        ),
+      );
+      return;
+    }
+
+    // ---------- shared screen (photo frame with clock) ----------
+    const sc = document.createElement("canvas");
+    sc.width = 1280;
+    sc.height = 800;
+    const sx = sc.getContext("2d");
+    const screenTex = new THREE.CanvasTexture(sc);
+    screenTex.encoding = THREE.sRGBEncoding;
+    const F = "Manrope, Inter, system-ui, sans-serif";
+    function drawScreen() {
+      const g = sx.createLinearGradient(0, 0, 0, 800);
+      g.addColorStop(0, "#26314a");
+      g.addColorStop(0.45, "#c98e6a");
+      g.addColorStop(0.62, "#f2c58f");
+      sx.fillStyle = g;
+      sx.fillRect(0, 0, 1280, 800);
+      const sun = sx.createRadialGradient(820, 470, 10, 820, 470, 220);
+      sun.addColorStop(0, "rgba(255,236,200,1)");
+      sun.addColorStop(0.15, "rgba(255,220,170,0.9)");
+      sun.addColorStop(1, "rgba(255,200,150,0)");
+      sx.fillStyle = sun;
+      sx.fillRect(0, 0, 1280, 800);
+      [
+        ["#a77560", 470, 40, 0.004],
+        ["#7d5547", 530, 55, 0.006],
+        ["#553a35", 600, 50, 0.009],
+        ["#2f2224", 680, 40, 0.013],
+      ].forEach(([c, base, amp, f], k) => {
+        sx.beginPath();
+        sx.moveTo(0, 800);
+        for (let x = 0; x <= 1280; x += 8)
+          sx.lineTo(
+            x,
+            base -
+              amp * Math.sin(x * f + k * 1.7) -
+              amp * 0.4 * Math.sin(x * f * 2.7 + k),
+          );
+        sx.lineTo(1280, 800);
+        sx.closePath();
+        sx.fillStyle = c;
+        sx.fill();
+      });
+      const d = new Date();
+      sx.font = `300 96px ${F}`;
+      sx.fillStyle = "rgba(255,248,238,0.96)";
+      sx.textAlign = "left";
+      sx.fillText(
+        d.toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" }),
+        56,
+        700,
+      );
+      let date = d.toLocaleDateString("nl-BE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      });
+      sx.font = `500 24px ${F}`;
+      sx.fillStyle = "rgba(255,248,238,0.78)";
+      sx.fillText(
+        date[0].toUpperCase() + date.slice(1) + "  ·  4° Gent",
+        62,
+        744,
+      );
+      screenTex.needsUpdate = true;
+      stages.forEach((s) => (s.dirty = true));
+    }
+
+    // ---------- textures + materials ----------
+    function knitTexture() {
+      const N = 512,
+        cw = 8,
+        ch = 10;
+      const c = document.createElement("canvas");
+      c.width = c.height = N;
+      const x = c.getContext("2d");
+      x.fillStyle = "#6e6e6e";
+      x.fillRect(0, 0, N, N);
+      let seed = 11;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let j = 0; j < N / ch; j++)
+        for (let i = 0; i < N / cw; i++) {
+          const v = 200 + Math.round((rnd() - 0.5) * 34),
+            px = i * cw,
+            py = j * ch;
+          for (const side of [-1, 1]) {
+            const g = x.createLinearGradient(px, py, px + cw, py + ch);
+            g.addColorStop(0, `rgb(${v - 70},${v - 70},${v - 70})`);
+            g.addColorStop(0.5, `rgb(${v},${v},${v})`);
+            g.addColorStop(1, `rgb(${v - 60},${v - 60},${v - 60})`);
+            x.fillStyle = g;
+            x.beginPath();
+            x.ellipse(
+              px + cw / 2 + side * cw * 0.22,
+              py + ch / 2,
+              cw * 0.26,
+              ch * 0.58,
+              side * 0.5,
+              0,
+              7,
+            );
+            x.fill();
+          }
+        }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(1 / 4.5, 1 / 4.5);
+      return t;
+    }
+    function contactTexture() {
+      const c = document.createElement("canvas");
+      c.width = c.height = 256;
+      const x = c.getContext("2d");
+      const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+      g.addColorStop(0, "rgba(0,0,0,0.5)");
+      g.addColorStop(0.45, "rgba(0,0,0,0.2)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = g;
+      x.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+    const knit = knitTexture();
+    const M = {
+      body: new THREE.MeshPhysicalMaterial({
+        roughness: 0.55,
+        clearcoat: 0.15,
+        clearcoatRoughness: 0.6,
+      }),
+      fabric: new THREE.MeshPhysicalMaterial({
+        map: knit,
+        bumpMap: knit,
+        bumpScale: 0.05,
+        roughness: 1,
+        sheen: 1,
+        sheenRoughness: 0.55,
+        sheenColor: new THREE.Color(0xffffff),
+      }),
+      glass: new THREE.MeshPhysicalMaterial({
+        color: 0x050506,
+        roughness: 0.04,
+        clearcoat: 1,
+        clearcoatRoughness: 0.02,
+      }),
+      ui: new THREE.MeshPhysicalMaterial({
+        color: 0x000000,
+        emissive: 0xffffff,
+        emissiveMap: screenTex,
+        roughness: 0.04,
+        clearcoat: 1,
+        clearcoatRoughness: 0.02,
+        toneMapped: false,
+      }),
+      silicone: new THREE.MeshStandardMaterial({
+        color: 0x1b1c1e,
+        roughness: 0.9,
+      }),
+      pad: new THREE.MeshStandardMaterial({ color: 0x151517, roughness: 0.5 }),
+      gold: new THREE.MeshStandardMaterial({
+        color: 0xd8b25a,
+        metalness: 1,
+        roughness: 0.25,
+      }),
+      alu: new THREE.MeshPhysicalMaterial({
+        color: 0xc8cacc,
+        metalness: 1,
+        roughness: 0.28,
+        clearcoat: 0.3,
+      }),
+      shadow: new THREE.ShadowMaterial({ opacity: 0.16 }),
+      contact: new THREE.MeshBasicMaterial({
+        map: contactTexture(),
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    };
+    function applyFinish() {
+      const f = FINISHES[state.finish];
+      M.body.color.set(f.body);
+      M.fabric.color.set(f.fabric).multiplyScalar(1.45);
+      M.fabric.sheenColor.set(f.fabric).lerp(new THREE.Color(0xffffff), 0.5);
+      stages.forEach((s) => (s.dirty = true));
+    }
+
+    // ---------- geometry helpers ----------
+    const deg = (d) => (d * Math.PI) / 180;
+    function roundRect(w, h, r, cx = 0, cy = 0, path = new THREE.Shape()) {
+      const x = cx - w / 2,
+        y = cy - h / 2;
+      path.moveTo(x + r, y);
+      path.lineTo(x + w - r, y);
+      path.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+      path.lineTo(x + w, y + h - r);
+      path.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+      path.lineTo(x + r, y + h);
+      path.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
+      path.lineTo(x, y + r);
+      path.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+      return path;
+    }
+    function roundedPoly(pts, radii) {
+      const s = new THREE.Shape(),
+        n = pts.length;
+      pts.forEach((V, i) => {
+        const P = pts[(i - 1 + n) % n],
+          N = pts[(i + 1) % n],
+          r = radii[i];
+        const A = V.clone().addScaledVector(
+          new THREE.Vector2().subVectors(P, V).normalize(),
+          r,
+        );
+        const B = V.clone().addScaledVector(
+          new THREE.Vector2().subVectors(N, V).normalize(),
+          r,
+        );
+        i === 0 ? s.moveTo(A.x, A.y) : s.lineTo(A.x, A.y);
+        s.quadraticCurveTo(V.x, V.y, B.x, B.y);
+      });
+      s.closePath();
+      return s;
+    }
+    const shade = (m) => {
+      m.castShadow = m.receiveShadow = true;
+      return m;
+    };
+
+    const W = 25.8,
+      SH = 16.8,
+      T = 1.8,
+      A = deg(16),
+      sinA = Math.sin(A),
+      cosA = Math.cos(A);
+
+    // Builds the screen slab. Origin at the body centre, glass facing +Z.
+    function buildSlab(kind) {
+      const g = new THREE.Group();
+      const band = kind === "halo" ? 3.4 : 0;
+      const Hb = SH + band,
+        sy = -band / 2,
+        bev = 0.45;
+      const outline = roundRect(W - 2 * bev, Hb - 2 * bev, 1.25 - bev);
+      if (kind === "halo")
+        outline.holes.push(
+          roundRect(8.5, 1.7, 0.85, 0, Hb / 2 - 1.75 + 0.05, new THREE.Path()),
+        );
+      const geo = new THREE.ExtrudeGeometry(outline, {
+        depth: T - 2 * bev,
+        bevelEnabled: true,
+        bevelThickness: bev,
+        bevelSize: bev,
+        bevelSegments: 8,
+        curveSegments: 24,
+      });
+      geo.translate(0, 0, -(T - 2 * bev) / 2);
+      g.add(shade(new THREE.Mesh(geo, M.body)));
+      const glassH = (kind === "halo" ? SH - 0.2 : Hb) - 2 * bev - 0.08;
+      const glass = new THREE.Mesh(
+        new THREE.ShapeGeometry(
+          roundRect(
+            W - 2 * bev - 0.08,
+            glassH,
+            0.76,
+            0,
+            kind === "halo" ? sy - 0.1 : 0,
+          ),
+          24,
+        ),
+        M.glass,
+      );
+      glass.position.z = T / 2 + 0.003;
+      g.add(glass);
+      const ui = new THREE.Mesh(new THREE.PlaneGeometry(21.7, 13.56), M.ui);
+      ui.position.set(0, sy, T / 2 + 0.006);
+      g.add(ui);
+      const strip = shade(
+        new THREE.Mesh(
+          new THREE.RoundedBoxGeometry(W - 4, 0.36, T - 0.7, 3, 0.15),
+          M.silicone,
+        ),
+      );
+      strip.position.y = -Hb / 2 + 0.05;
+      g.add(strip);
+      // pogo targets on the back
+      const pad = new THREE.Mesh(
+        new THREE.ShapeGeometry(roundRect(4.0, 1.1, 0.5), 12),
+        M.pad,
+      );
+      pad.position.set(0, -Hb / 2 + 3.2, -T / 2 - 0.004);
+      pad.rotation.y = Math.PI;
+      g.add(pad);
+      for (let i = -2; i <= 2; i++) {
+        const d = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), M.gold);
+        d.position.set(i * 0.65, -Hb / 2 + 3.2, -T / 2 - 0.007);
+        d.rotation.y = Math.PI;
+        g.add(d);
+      }
+      let bail = null;
+      if (kind === "roll") {
+        const R = 1.5;
+        const roll = shade(
+          new THREE.Mesh(
+            new THREE.CapsuleGeometry(R, W - 3 - 2 * R, 16, 48),
+            M.fabric,
+          ),
+        );
+        roll.rotation.z = Math.PI / 2;
+        roll.position.set(0, -Hb / 2 + R + 0.15, -T / 2 - R + 0.55);
+        g.add(roll);
+      }
+      if (kind === "loop") {
+        // a knit strap anchored by two small aluminium clips: a curved band in plan view, extruded upward
+        const y = 2.0,
+          span = 15,
+          off = 1.15,
+          thk = 0.38,
+          bandH = 3.6,
+          n = 48;
+        const zAt = (x) => off * (1 - Math.pow((2 * x) / (span + 1.2), 6));
+        const band = new THREE.Shape();
+        for (let i = 0; i <= n; i++) {
+          const x = -span / 2 - 0.6 + ((span + 1.2) * i) / n;
+          i ? band.lineTo(x, zAt(x)) : band.moveTo(x, zAt(x));
+        }
+        for (let i = n; i >= 0; i--) {
+          const x = -span / 2 - 0.6 + ((span + 1.2) * i) / n;
+          band.lineTo(x, zAt(x) + thk);
+        }
+        const strapGeo = new THREE.ExtrudeGeometry(band, {
+          depth: bandH,
+          bevelEnabled: true,
+          bevelThickness: 0.12,
+          bevelSize: 0.1,
+          bevelSegments: 3,
+        });
+        strapGeo.rotateX(-Math.PI / 2);
+        const strap = shade(new THREE.Mesh(strapGeo, M.fabric));
+        strap.position.set(0, y - bandH / 2, -T / 2);
+        g.add(strap);
+        for (const s of [-1, 1]) {
+          const clip = shade(
+            new THREE.Mesh(
+              new THREE.RoundedBoxGeometry(1.0, 4.2, 0.5, 3, 0.2),
+              M.alu,
+            ),
+          );
+          clip.position.set(s * (span / 2 + 0.4), y, -T / 2 - 0.2);
+          g.add(clip);
+        }
+      }
+      if (kind === "bail") {
+        // U-shaped rod on two hinges near the top corners; rotates about X
+        bail = new THREE.Group();
+        bail.position.set(0, Hb / 2 - 1.2, -T / 2 - 0.3);
+        const half = W / 2 - 1.6,
+          len = 9,
+          r = 1.2;
+        const path = new THREE.CurvePath();
+        path.add(
+          new THREE.LineCurve3(
+            new THREE.Vector3(-half, 0, 0),
+            new THREE.Vector3(-half, -len + r, 0),
+          ),
+        );
+        path.add(
+          new THREE.QuadraticBezierCurve3(
+            new THREE.Vector3(-half, -len + r, 0),
+            new THREE.Vector3(-half, -len, 0),
+            new THREE.Vector3(-half + r, -len, 0),
+          ),
+        );
+        path.add(
+          new THREE.LineCurve3(
+            new THREE.Vector3(-half + r, -len, 0),
+            new THREE.Vector3(half - r, -len, 0),
+          ),
+        );
+        path.add(
+          new THREE.QuadraticBezierCurve3(
+            new THREE.Vector3(half - r, -len, 0),
+            new THREE.Vector3(half, -len, 0),
+            new THREE.Vector3(half, -len + r, 0),
+          ),
+        );
+        path.add(
+          new THREE.LineCurve3(
+            new THREE.Vector3(half, -len + r, 0),
+            new THREE.Vector3(half, 0, 0),
+          ),
+        );
+        bail.add(
+          shade(
+            new THREE.Mesh(
+              new THREE.TubeGeometry(path, 160, 0.24, 16, false),
+              M.alu,
+            ),
+          ),
+        );
+        for (const s of [-1, 1]) {
+          const hinge = shade(
+            new THREE.Mesh(
+              new THREE.CylinderGeometry(0.42, 0.42, 1.4, 24),
+              M.alu,
+            ),
+          );
+          hinge.rotation.z = Math.PI / 2;
+          hinge.position.set(s * half, 0, 0);
+          bail.add(hinge);
+        }
+        g.add(bail);
+      }
+      return { group: g, Hb, bail };
+    }
+
+    function buildDock() {
+      const dock = new THREE.Group(),
+        BV = 1.0,
+        L = 24;
+      const core = [
+        new THREE.Vector2(-5.0, 0),
+        new THREE.Vector2(3.0, 0),
+        new THREE.Vector2(3.0 - 3.8 * Math.tan(A), 3.8),
+        new THREE.Vector2(-5.0, 3.8),
+      ];
+      const geo = new THREE.ExtrudeGeometry(
+        roundedPoly(core, [0.6, 0.3, 0.5, 1.6]),
+        {
+          depth: L - 2 * BV,
+          bevelEnabled: true,
+          bevelThickness: BV,
+          bevelSize: BV,
+          bevelSegments: 8,
+          curveSegments: 28,
+        },
+      );
+      geo.rotateY(-Math.PI / 2);
+      geo.computeBoundingBox();
+      geo.translate(
+        -(geo.boundingBox.min.x + geo.boundingBox.max.x) / 2,
+        BV,
+        0,
+      );
+      dock.add(shade(new THREE.Mesh(geo, M.fabric)));
+      const led = new THREE.Mesh(
+        new THREE.CircleGeometry(0.16, 20),
+        new THREE.MeshBasicMaterial({ color: 0x55d68a, toneMapped: false }),
+      );
+      led.rotation.x = -Math.PI / 2;
+      led.position.set(9.5, 2 * BV + 3.8 + 0.004, -1.2);
+      dock.add(led);
+      return { dock, BV };
+    }
+
+    // ---------- stages ----------
+    const stages = [];
+    function makeStage(el, kind) {
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      } catch (e) {
+        el.insertAdjacentHTML(
+          "beforeend",
+          '<div class="fail">This browser cannot show WebGL.</div>',
+        );
+        return;
+      }
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.VSMShadowMap;
+      renderer.setClearColor(0, 0);
+      el.prepend(renderer.domElement);
+      const scene = new THREE.Scene();
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(
+        new THREE.RoomEnvironment(),
+        0.03,
+      ).texture;
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 0.25));
+      const key = new THREE.DirectionalLight(0xfff5ea, 1.25);
+      key.position.set(-18, 40, 26);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      Object.assign(key.shadow.camera, {
+        left: -28,
+        right: 28,
+        top: 28,
+        bottom: -28,
+        near: 5,
+        far: 130,
+      });
+      key.shadow.camera.updateProjectionMatrix();
+      key.shadow.radius = 14;
+      key.shadow.blurSamples = 20;
+      key.shadow.bias = -0.0004;
+      scene.add(key);
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(240, 240),
+        M.shadow,
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+      const blob = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), M.contact);
+      blob.rotation.x = -Math.PI / 2;
+      blob.position.set(0, 0.01, -1);
+      scene.add(blob);
+
+      const { group: slab, Hb, bail } = buildSlab(kind);
+      scene.add(slab);
+      // docked pose: lean back A, rest the lowest point on the table
+      slab.rotation.set(-A, 0, 0);
+      slab.position.set(0, 0, 1.2);
+      slab.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(slab);
+      const cy = -bb.min.y + (kind === "roll" ? 0 : 0.02),
+        cz = 1.2;
+      slab.position.y = cy;
+      const { dock, BV } = buildDock();
+      const zd =
+        (cosA * cz + sinA * cy - T / 2 - 0.02 - sinA * BV - BV) / cosA - 3.0;
+      dock.position.z = zd;
+      scene.add(dock);
+      const qDock = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(-A, 0, 0),
+      );
+      const qHand = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(-0.22, deg(150), 0.06),
+      );
+      const pDock = new THREE.Vector3(0, cy, cz),
+        pHand = new THREE.Vector3(0, Hb / 2 + 4, 8);
+
+      const camera = new THREE.PerspectiveCamera(24, 1, 1, 400);
+      const dist = 92;
+      camera.position.set(
+        Math.sin(deg(30)) * dist,
+        dist * 0.3,
+        Math.cos(deg(30)) * dist,
+      );
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 10.5, 0);
+      controls.enableDamping = true;
+      controls.enablePan = false;
+      controls.minDistance = 50;
+      controls.maxDistance = 150;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.autoRotate = !reduce;
+      controls.autoRotateSpeed = 0.4;
+      const st = {
+        renderer,
+        scene,
+        camera,
+        controls,
+        dirty: true,
+        visible: true,
+        pose(h) {
+          slab.position.lerpVectors(pDock, pHand, h);
+          slab.quaternion.slerpQuaternions(qDock, qHand, h);
+          if (bail) bail.rotation.x = Math.PI * h;
+          this.dirty = true;
+        },
+      };
+      controls.addEventListener("start", () => (controls.autoRotate = false));
+      controls.addEventListener("change", () => (st.dirty = true));
+      const resize = () => {
+        const w = el.clientWidth,
+          h = el.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.fov = w / h < 1 ? 32 : 24;
+        camera.updateProjectionMatrix();
+        st.dirty = true;
+      };
+      new ResizeObserver(resize).observe(el);
+      resize();
+      new IntersectionObserver((es) =>
+        es.forEach((e) => (st.visible = e.isIntersecting)),
+      ).observe(el);
+      stages.push(st);
+    }
+    ids.forEach((k, i) => makeStage(els[i], k));
+    applyFinish();
+    drawScreen();
+    if (document.fonts)
+      document.fonts
+        .load(`300 100px ${F}`)
+        .then(drawScreen)
+        .catch(() => {});
+    setInterval(drawScreen, 20000);
+
+    const ease = (t) => t * t * (3 - 2 * t);
+    let last = performance.now();
+    (function loop(now) {
+      const dt = Math.min(0.05, ((now || last) - last) / 1000);
+      last = now || last;
+      if (state.hand !== state.handTarget) {
+        const step = reduce ? 1 : dt / 1.2;
+        state.hand =
+          state.handTarget > state.hand
+            ? Math.min(state.handTarget, state.hand + step)
+            : Math.max(state.handTarget, state.hand - step);
+        stages.forEach((s) => s.pose(ease(state.hand)));
+      }
+      for (const s of stages) {
+        if (!s.visible) continue;
+        s.controls.update();
+        if (s.dirty || s.controls.autoRotate) {
+          s.renderer.render(s.scene, s.camera);
+          s.dirty = false;
+        }
+      }
+      requestAnimationFrame(loop);
+    })();
+  })();
+</script>
