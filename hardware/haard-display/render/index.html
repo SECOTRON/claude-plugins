@@ -344,6 +344,39 @@
           id="opt-screen"
         ></div>
       </div>
+      <div class="group">
+        <div class="label" id="lbl-light">Base light (RGBW)</div>
+        <div
+          class="opts"
+          role="group"
+          aria-labelledby="lbl-light"
+          id="opt-light"
+        ></div>
+      </div>
+      <hr />
+      <div class="group">
+        <h2>Audio and light</h2>
+        <ol>
+          <li>
+            The dock is a standalone wireless speaker. An ESP32 running
+            squeezelite-esp32 plays Bluetooth from any phone, AirPlay, Spotify
+            Connect and Music Assistant.
+          </li>
+          <li>
+            The screen streams its own sound to the dock over Bluetooth, docked
+            or not. Android corrects the delay so video stays in sync.
+          </li>
+          <li>
+            A second chip, an ESP32-C6, runs ESPHome for the magnets, sensors
+            and the RGBW light. It also acts as a Zigbee router, so it
+            strengthens your Zigbee network.
+          </li>
+          <li>
+            The light is an RGBW LED strip under the dock. It washes the table
+            with colour and glows softly through the knit.
+          </li>
+        </ol>
+      </div>
       <hr />
       <div class="group">
         <h2>How release works</h2>
@@ -442,6 +475,14 @@
       lifted: false,
       t: 0,
       seq: null,
+      light: "warm",
+    };
+    const LIGHTS = {
+      off: { name: "Off" },
+      warm: { name: "Warm white", color: "#ffc98a", level: 0.8 },
+      sunset: { name: "Sunset", color: "#ff7a3d", level: 0.9 },
+      ice: { name: "Ice", color: "#6fb8ff", level: 0.9 },
+      listen: { name: "Listening", color: "#3fe0d0", level: 1, pulse: true },
     };
     let dirty = true;
 
@@ -465,13 +506,18 @@
           box
             .querySelectorAll("button")
             .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-          key === "finish" ? applyFinish() : drawScreen();
+          key === "finish"
+            ? applyFinish()
+            : key === "light"
+              ? applyLight()
+              : drawScreen();
         });
         box.append(b);
       }
     }
     buildOpts("opt-finish", FINISHES, "finish", true);
     buildOpts("opt-screen", SCREENS, "screen");
+    buildOpts("opt-light", LIGHTS, "light");
 
     if (!window.THREE || !THREE.OrbitControls || !THREE.RoundedBoxGeometry) {
       stage.insertAdjacentHTML(
@@ -1333,6 +1379,49 @@
     const gap = 0.02;
     const zd = (n.x * cz + n.y * cy - T / 2 - gap - n.y * BV - BV) / n.x - 3.0;
     dock.position.z = zd;
+    // RGBW under-glow: a soft coloured pool on the table plus a faint glow through the knit
+    const glowTex = (() => {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 128;
+      const x = c.getContext("2d");
+      const g = x.createRadialGradient(128, 64, 0, 128, 64, 128);
+      g.addColorStop(0, "rgba(255,255,255,0.95)");
+      g.addColorStop(0.35, "rgba(255,255,255,0.45)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      x.setTransform(1, 0, 0, 0.5, 0, 32);
+      x.fillStyle = g;
+      x.fillRect(0, -64, 256, 256);
+      return new THREE.CanvasTexture(c);
+    })();
+    const glowMat = new THREE.MeshBasicMaterial({
+      map: glowTex,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      opacity: 0,
+    });
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), glowMat);
+    glow.rotation.x = -Math.PI / 2;
+    glow.position.set(0, 0.03, zd - 0.8);
+    glow.renderOrder = 2;
+    scene.add(glow);
+    M.fabric.emissiveMap = knit;
+    function applyLight(time = 0) {
+      const L = LIGHTS[state.light];
+      if (!L.color) {
+        glowMat.opacity = 0;
+        M.fabric.emissiveIntensity = 0;
+        dirty = true;
+        return;
+      }
+      const k = L.level * (L.pulse ? 0.55 + 0.45 * Math.sin(time * 4) : 1);
+      glowMat.color.set(L.color);
+      glowMat.opacity = 0.85 * k;
+      M.fabric.emissive.set(L.color);
+      M.fabric.emissiveIntensity = 0.16 * k;
+      dirty = true;
+    }
     scene.add(dock);
 
     // ---------- camera ----------
@@ -1462,6 +1551,7 @@
         slab.rotation.x = -A + lift.p * deg(10);
         dirty = true;
       }
+      if (LIGHTS[state.light].pulse) applyLight(nowMs / 1000);
       controls.update();
       if (dirty || controls.autoRotate) {
         renderer.render(scene, camera);
@@ -1471,6 +1561,7 @@
     }
 
     applyFinish();
+    applyLight();
     drawScreen();
     if (document.fonts)
       document.fonts
