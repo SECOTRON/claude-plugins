@@ -395,6 +395,17 @@
             find them by feel.
           </li>
           <li>
+            Black anodised aluminium badges, laser-engraved per device with the
+            Matter QR and setup code, the Zigbee install code, serial number and
+            CE and WEEE marks. One sits on the back of the tablet under the
+            loop, one on the back of the dock. The codes shown are examples.
+          </li>
+          <li>
+            X-ray shows the antenna keep-out zones: blue for Zigbee, purple for
+            Wi-Fi and Bluetooth. They sit at opposite ends, away from the steel
+            ballast, magnets, battery and display frame.
+          </li>
+          <li>
             Dock, top: a hidden touch area under the knit. Tap to stop alarms or
             pause, hold to open Bluetooth pairing for 2 minutes.
           </li>
@@ -1014,6 +1025,20 @@
       }),
       led: new THREE.MeshBasicMaterial({ color: 0x55d68a, toneMapped: false }),
       shadow: new THREE.ShadowMaterial({ opacity: 0.16 }),
+      zone: new THREE.MeshBasicMaterial({
+        color: 0x39c3ff,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+      zoneBt: new THREE.MeshBasicMaterial({
+        color: 0xb98cff,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false,
+        toneMapped: false,
+      }),
       contact: new THREE.MeshBasicMaterial({
         map: contactTexture(),
         transparent: true,
@@ -1077,6 +1102,7 @@
     const internals = [];
     let muteNub, muteMark, touchRing;
     const iconMats = [];
+    let badgeMat;
     const add = (parent, mesh, internal = false, shadow = true) => {
       if (shadow) {
         mesh.castShadow = true;
@@ -1311,6 +1337,103 @@
         btnMat,
       );
       add(slab, at(camSlide, 0.42, H / 2 - 0.85, T / 2 + 0.012), false, false);
+      // laser-engraved anodised badge with the Matter / Zigbee pairing codes (example values)
+      const badgeTex = (w, h) => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const x = c.getContext("2d");
+        x.fillStyle = "#1b1d20";
+        x.fillRect(0, 0, w, h);
+        const q = h - 40,
+          cell = q / 25;
+        let seed = 7;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        x.fillStyle = "#e9eaec";
+        for (let i = 0; i < 25; i++)
+          for (let j = 0; j < 25; j++) {
+            const finder =
+              (i < 7 && j < 7) || (i > 17 && j < 7) || (i < 7 && j > 17);
+            if (finder) {
+              const a = i % 18,
+                b = j % 18;
+              const on =
+                a === 0 ||
+                a === 6 ||
+                b === 0 ||
+                b === 6 ||
+                (a > 1 && a < 5 && b > 1 && b < 5);
+              if (on) x.fillRect(20 + i * cell, 20 + j * cell, cell, cell);
+            } else if (rnd() > 0.52)
+              x.fillRect(20 + i * cell, 20 + j * cell, cell, cell);
+          }
+        const tx = q + 44;
+        x.font = "800 34px Manrope, Inter, sans-serif";
+        x.fillText("HAARD", tx, 58);
+        x.font = "500 21px 'IBM Plex Mono', monospace";
+        x.fillText("Matter · Zigbee 3.0", tx, 98);
+        x.fillText("MT 3497-011-2332", tx, 132);
+        x.fillText("SN HL-0001", tx, 166);
+        x.font = "700 30px Manrope, Inter, sans-serif";
+        x.fillText("CE", tx, h - 26);
+        x.strokeStyle = "#e9eaec";
+        x.lineWidth = 3;
+        x.strokeRect(tx + 62, h - 54, 22, 28);
+        x.beginPath();
+        x.moveTo(tx + 56, h - 58);
+        x.lineTo(tx + 92, h - 20);
+        x.stroke();
+        const t = new THREE.CanvasTexture(c);
+        t.encoding = THREE.sRGBEncoding;
+        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return t;
+      };
+      badgeMat = new THREE.MeshStandardMaterial({
+        map: badgeTex(512, 220),
+        metalness: 0.6,
+        roughness: 0.35,
+      });
+      const badge = new THREE.Mesh(
+        new THREE.ShapeGeometry(roundRect(4.6, 2.0, 0.3), 12),
+        badgeMat,
+      );
+      badge.geometry.computeBoundingBox();
+      {
+        const bb = badge.geometry.boundingBox,
+          uv = badge.geometry.attributes.uv,
+          pos = badge.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++)
+          uv.setXY(
+            i,
+            (pos.getX(i) - bb.min.x) / (bb.max.x - bb.min.x),
+            (pos.getY(i) - bb.min.y) / (bb.max.y - bb.min.y),
+          );
+      }
+      add(slab, at(badge, 0, -2.6, -T / 2 - 0.006), false, false).rotation.y =
+        Math.PI;
+      // antenna keep-out zones (X-ray): Zigbee top right, Wi-Fi/Bluetooth top left
+      add(
+        slab,
+        at(
+          new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 1.0), M.zone),
+          9.5,
+          7.3,
+          -0.2,
+        ),
+        true,
+        false,
+      );
+      add(
+        slab,
+        at(
+          new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 1.0), M.zoneBt),
+          -9.5,
+          7.3,
+          -0.2,
+        ),
+        true,
+        false,
+      );
       // debossed symbols on the back, next to each control
       const icon = (draw) => {
         const c = document.createElement("canvas");
@@ -1505,8 +1628,8 @@
         slab,
         at(
           new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.8, 0.15), M.pcb),
-          7.5,
-          2.5,
+          9.5,
+          6.0,
           -0.4,
         ),
         true,
@@ -1734,6 +1857,47 @@
             -3.4,
           ),
           true,
+        );
+      }
+      // dock badge on the flat back, and antenna zones away from the steel ballast and magnets
+      {
+        const db = new THREE.Mesh(
+          new THREE.ShapeGeometry(roundRect(3.4, 1.45, 0.25), 12),
+          badgeMat,
+        );
+        db.geometry.computeBoundingBox();
+        const bb = db.geometry.boundingBox,
+          uv = db.geometry.attributes.uv,
+          pos = db.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++)
+          uv.setXY(
+            i,
+            (pos.getX(i) - bb.min.x) / (bb.max.x - bb.min.x),
+            (pos.getY(i) - bb.min.y) / (bb.max.y - bb.min.y),
+          );
+        db.rotation.y = Math.PI;
+        dock.add(at(db, -6, 2.45, -5.0 - BV - 0.006));
+        add(
+          dock,
+          at(
+            new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 2.2), M.zone),
+            8.5,
+            4.6,
+            -3.2,
+          ),
+          true,
+          false,
+        );
+        add(
+          dock,
+          at(
+            new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 2.2), M.zoneBt),
+            -8.5,
+            4.6,
+            -3.2,
+          ),
+          true,
+          false,
         );
       }
       // hidden touch area on top: a faint ring stitched into the knit
