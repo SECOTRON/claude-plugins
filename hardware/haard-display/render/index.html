@@ -372,6 +372,49 @@
       </div>
       <hr />
       <div class="group">
+        <h2>Design review fixes</h2>
+        <ol>
+          <li>
+            Sound: the two 2-inch drivers sit in the ends of the dock, firing
+            sideways and 20° forward, so the tablet no longer blocks them. A
+            passive radiator on top adds bass down to about 90–100 Hz. A DSP
+            amplifier (TAS5805M) handles EQ and loudness.
+          </li>
+          <li>
+            Heat: an aluminium mid-frame with a graphite sheet spreads processor
+            heat over the whole back. The processor sits in the top half, which
+            stays free while docked, and the battery sits at the bottom with
+            insulation in between. The processor is capped at about 6 W, and
+            charging slows down above 40 °C.
+          </li>
+          <li>
+            Power: the dock has a USB-C PD 65 W input at the back. The pogo
+            connector has 8 pins (2 power, 2 ground, USB, loop sensor and mute),
+            and power only switches on once the tablet is fully seated.
+          </li>
+          <li>
+            Vibration: silicone pads on the dock face, rubber-mounted drivers, a
+            gasket under the mic array, and the ballast and magnets bonded in
+            place.
+          </li>
+          <li>
+            Software: every tablet sensor, the edge light and the mute switch go
+            to the tablet's ESP32-C6, not the main computer. Linux and Android
+            need no sensor drivers.
+          </li>
+          <li>
+            Battery hatch: the battery is user-replaceable through a screwed
+            hatch on the lower back, as the EU Battery Regulation will require
+            from 2027.
+          </li>
+          <li>
+            Air sensors moved to a sealed, insulated chamber low at the centre
+            back, away from the drivers and the amplifier.
+          </li>
+        </ol>
+      </div>
+      <hr />
+      <div class="group">
         <h2>Buttons</h2>
         <ol>
           <li>
@@ -1235,7 +1278,7 @@
       pad.position.set(0, padY, -T / 2 - 0.004);
       pad.rotation.y = Math.PI;
       add(slab, pad, false, false);
-      for (const i of [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
+      for (const i of [-2.45, -1.75, -1.05, -0.35, 0.35, 1.05, 1.75, 2.45]) {
         const d = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), M.gold);
         d.position.set(i * 0.65, padY, -T / 2 - 0.007);
         d.rotation.y = Math.PI;
@@ -1601,6 +1644,29 @@
         ),
         true,
       );
+      // battery hatch (EU Battery Regulation): seam and four screws on the lower back
+      {
+        const pts = roundRect(15.2, 7.2, 0.6)
+          .getPoints(12)
+          .map((p) => new THREE.Vector3(p.x - 1, p.y - 4.3, -T / 2 - 0.007));
+        slab.add(
+          new THREE.LineLoop(
+            new THREE.BufferGeometry().setFromPoints(pts),
+            new THREE.LineBasicMaterial({ color: 0x55585c }),
+          ),
+        );
+        for (const [hx, hy] of [
+          [-8.1, -1.2],
+          [6.1, -1.2],
+          [-8.1, -7.4],
+          [6.1, -7.4],
+        ]) {
+          const sc = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16), M.alu);
+          sc.position.set(hx, hy, -T / 2 - 0.007);
+          sc.rotation.y = Math.PI;
+          slab.add(sc);
+        }
+      }
       // knit hand loop across the back, held by two aluminium clips
       {
         const y = 2.0,
@@ -1670,7 +1736,7 @@
         at(
           new THREE.Mesh(new THREE.BoxGeometry(10, 6.2, 0.2), M.pcb),
           -3,
-          2.2,
+          4.2,
           -0.15,
         ),
         true,
@@ -1680,8 +1746,29 @@
         at(
           new THREE.Mesh(new THREE.BoxGeometry(7.5, 5.5, 0.35), M.steel),
           -3,
-          2.2,
+          4.2,
           -0.45,
+        ),
+        true,
+      );
+      // aluminium mid-frame with graphite sheet spreads processor heat; insulation above the battery
+      add(
+        slab,
+        at(
+          new THREE.Mesh(new THREE.BoxGeometry(W - 1.2, H - 1.2, 0.12), M.alu),
+          0,
+          0,
+          0.25,
+        ),
+        true,
+      );
+      add(
+        slab,
+        at(
+          new THREE.Mesh(new THREE.BoxGeometry(16, 0.15, 1.0), M.pad),
+          -1,
+          0.15,
+          -0.25,
         ),
         true,
       );
@@ -1707,7 +1794,7 @@
         ),
         true,
       );
-      for (const x of [-8.5, -3.5, 3.5, 8.5]) {
+      for (const x of [-7.5, -3, 3, 7.5]) {
         add(
           slab,
           at(
@@ -1867,7 +1954,7 @@
       );
       pinPad.position.z = 0.004;
       pins.add(pinPad);
-      for (const i of [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
+      for (const i of [-2.45, -1.75, -1.05, -0.35, 0.35, 1.05, 1.75, 2.45]) {
         const p = new THREE.Mesh(
           new THREE.CylinderGeometry(0.12, 0.12, 0.16, 16),
           M.gold,
@@ -1877,9 +1964,21 @@
         pins.add(p);
       }
       dock.add(pins);
+      // silicone pads on the face stop the tablet buzzing against the dock
+      for (const v of [0.6, 3.3])
+        for (const x of [-9.5, 9.5]) {
+          const pd = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.4, 0.4, 0.06, 24),
+            M.silicone,
+          );
+          const fp = facePoint(v, BV + 0.02);
+          pd.position.set(x, fp.y, fp.z);
+          pd.rotation.x = Math.PI / 2 - A;
+          dock.add(pd);
+        }
       // electro-permanent magnets behind the front face
       const epmBase = facePoint(1.9, BV - 1.0);
-      for (const x of [-8.5, -3.5, 3.5, 8.5]) {
+      for (const x of [-7.5, -3, 3, 7.5]) {
         const e = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.0, 1.4), M.epm);
         e.position.set(x, epmBase.y, epmBase.z);
         e.rotation.x = -A;
@@ -1901,35 +2000,43 @@
       add(
         dock,
         at(
-          new THREE.Mesh(new THREE.BoxGeometry(19, 0.8, 3.4), M.steel),
+          new THREE.Mesh(new THREE.BoxGeometry(17, 0.8, 3.4), M.steel),
           0,
           0.75,
           1.4,
         ),
         true,
       );
-      // speakers firing up and back through the knit
-      for (const x of [-6, 6]) {
+      // drivers in the ends, firing sideways and 20 degrees forward, rubber-mounted;
+      // passive bass radiator on top (bass spreads round the tablet)
+      for (const sgn of [-1, 1]) {
         const s = new THREE.Mesh(
           new THREE.CylinderGeometry(2.1, 1.3, 2.2, 32),
           M.cone,
         );
-        s.position.set(x, 3.6, -2.4);
-        s.rotation.x = deg(-22);
+        s.position.set(sgn * 9.9, 3.0, -1.4);
+        s.rotation.set(0, -sgn * deg(20), (-sgn * Math.PI) / 2);
         add(dock, s, true);
       }
+      const pr = new THREE.Mesh(
+        new THREE.RoundedBoxGeometry(6, 0.35, 3.4, 3, 0.15),
+        M.cone,
+      );
+      pr.position.set(0, 5.0, -3.0);
+      pr.rotation.x = -0.35;
+      add(dock, pr, true);
       // controller board + capacitor bank
       add(
         dock,
         at(
           new THREE.Mesh(new THREE.BoxGeometry(5, 0.2, 3), M.pcb),
-          0,
+          5.5,
           1.4,
-          -2.2,
+          -1.8,
         ),
         true,
       );
-      for (const x of [-1.2, 0, 1.2]) {
+      for (const x of [4.3, 5.5, 6.7]) {
         add(
           dock,
           at(
@@ -1939,7 +2046,7 @@
             ),
             x,
             2.3,
-            -3.4,
+            -3.6,
           ),
           true,
         );
@@ -1967,8 +2074,8 @@
           dock,
           at(
             new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 2.2), M.zone),
-            8.5,
-            4.6,
+            5.8,
+            4.9,
             -3.2,
           ),
           true,
@@ -1978,20 +2085,20 @@
           dock,
           at(
             new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 2.2), M.zoneBt),
-            -8.5,
-            4.6,
+            -5.8,
+            4.9,
             -3.2,
           ),
           true,
           false,
         );
       }
-      // fanless air sensors in a sealed chamber at the cool left end, vented at the back
+      // fanless air sensors in a sealed, insulated chamber low at the centre back, vented at the back
       add(
         dock,
         at(
           new THREE.Mesh(
-            new THREE.BoxGeometry(3.0, 2.0, 3.2),
+            new THREE.BoxGeometry(3.6, 1.8, 2.2),
             new THREE.MeshStandardMaterial({
               color: 0x9aa0a6,
               roughness: 0.6,
@@ -1999,23 +2106,23 @@
               opacity: 0.5,
             }),
           ),
-          -9.6,
-          2.2,
-          -3.6,
+          0,
+          1.9,
+          -4.4,
         ),
         true,
       );
       for (const [sx, sz] of [
-        [-10.3, -3.0],
-        [-9.0, -3.0],
-        [-9.6, -4.3],
+        [-0.9, -4.0],
+        [0.6, -4.0],
+        [0, -4.9],
       ]) {
         add(
           dock,
           at(
             new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.9), M.sensor),
             sx,
-            1.6,
+            1.4,
             sz,
           ),
           true,
@@ -2027,7 +2134,16 @@
           M.pad,
         );
         v.rotation.y = Math.PI;
-        dock.add(at(v, -10.6 + i * 0.45, 2.3, -5.0 - BV - 0.006));
+        dock.add(at(v, -0.9 + i * 0.45, 2.0, -5.0 - BV - 0.006));
+      }
+      // USB-C PD 65 W power input on the back, right
+      {
+        const usbIn = new THREE.Mesh(
+          new THREE.ShapeGeometry(roundRect(0.92, 0.34, 0.16), 12),
+          M.pad,
+        );
+        usbIn.rotation.y = Math.PI;
+        dock.add(at(usbIn, 8, 2.4, -5.0 - BV - 0.006));
       }
       // hidden touch area on top: a faint ring stitched into the knit
       touchRing = new THREE.Mesh(
