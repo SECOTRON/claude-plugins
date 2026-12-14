@@ -390,6 +390,11 @@
             Orange Pi 5 for an external monitor.
           </li>
           <li>
+            Every control has a debossed symbol on the back next to it (power,
+            mic off, plus and minus, USB-C), moulded into the shell so you can
+            find them by feel.
+          </li>
+          <li>
             Dock, top: a hidden touch area under the knit. Tap to stop alarms or
             pause, hold to open Bluetooth pairing for 2 minutes.
           </li>
@@ -1021,6 +1026,7 @@
       M.body.color.set(f.body);
       M.fabric.color.set(f.fabric).multiplyScalar(1.45);
       M.fabric.sheenColor.set(f.fabric).lerp(new THREE.Color(0xffffff), 0.5);
+      iconMats.forEach((m) => m.color.set(f.body).multiplyScalar(0.7));
       dirty = true;
     }
     function setXray(on) {
@@ -1070,6 +1076,7 @@
 
     const internals = [];
     let muteNub, muteMark, touchRing;
+    const iconMats = [];
     const add = (parent, mesh, internal = false, shadow = true) => {
       if (shadow) {
         mesh.castShadow = true;
@@ -1304,6 +1311,100 @@
         btnMat,
       );
       add(slab, at(camSlide, 0.42, H / 2 - 0.85, T / 2 + 0.012), false, false);
+      // debossed symbols on the back, next to each control
+      const icon = (draw) => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 128;
+        const x = c.getContext("2d");
+        x.fillStyle = "#000";
+        x.fillRect(0, 0, 128, 128);
+        x.strokeStyle = x.fillStyle = "#fff";
+        x.lineWidth = 11;
+        x.lineCap = "round";
+        x.lineJoin = "round";
+        draw(x);
+        const t = new THREE.CanvasTexture(c);
+        const m = new THREE.MeshStandardMaterial({
+          alphaMap: t,
+          bumpMap: t,
+          bumpScale: -0.02,
+          transparent: true,
+          roughness: 0.7,
+          depthWrite: false,
+        });
+        iconMats.push(m);
+        return m;
+      };
+      const ICONS = {
+        power: (x) => {
+          x.beginPath();
+          x.arc(64, 70, 36, -Math.PI / 2 + 0.75, Math.PI * 1.5 - 0.75);
+          x.stroke();
+          x.beginPath();
+          x.moveTo(64, 22);
+          x.lineTo(64, 66);
+          x.stroke();
+        },
+        plus: (x) => {
+          x.beginPath();
+          x.moveTo(30, 64);
+          x.lineTo(98, 64);
+          x.moveTo(64, 30);
+          x.lineTo(64, 98);
+          x.stroke();
+        },
+        minus: (x) => {
+          x.beginPath();
+          x.moveTo(30, 64);
+          x.lineTo(98, 64);
+          x.stroke();
+        },
+        micOff: (x) => {
+          x.beginPath();
+          x.roundRect
+            ? x.roundRect(48, 18, 32, 56, 16)
+            : x.rect(48, 18, 32, 56);
+          x.stroke();
+          x.beginPath();
+          x.arc(64, 62, 30, 0.15, Math.PI - 0.15);
+          x.stroke();
+          x.beginPath();
+          x.moveTo(64, 92);
+          x.lineTo(64, 110);
+          x.moveTo(46, 110);
+          x.lineTo(82, 110);
+          x.stroke();
+          x.beginPath();
+          x.moveTo(24, 22);
+          x.lineTo(104, 108);
+          x.stroke();
+        },
+        usb: (x) => {
+          x.beginPath();
+          x.roundRect
+            ? x.roundRect(26, 46, 76, 36, 18)
+            : x.rect(26, 46, 76, 36);
+          x.stroke();
+          x.beginPath();
+          x.moveTo(48, 64);
+          x.lineTo(80, 64);
+          x.stroke();
+        },
+      };
+      const placeIcon = (name, px, py, size = 0.7) => {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(size, size),
+          icon(ICONS[name]),
+        );
+        m.position.set(px, py, -T / 2 - 0.006);
+        m.rotation.y = Math.PI;
+        slab.add(m);
+      };
+      placeIcon("power", 8.5, H / 2 - 0.95);
+      placeIcon("micOff", -8.5, H / 2 - 0.95);
+      placeIcon("plus", W / 2 - 0.95, 5.8);
+      placeIcon("minus", W / 2 - 0.95, 3.8);
+      placeIcon("usb", -W / 2 + 0.95, -3.5, 0.8);
       // knit hand loop across the back, held by two aluminium clips
       {
         const y = 2.0,
