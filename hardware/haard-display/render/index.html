@@ -324,6 +324,14 @@
           >
             Turntable
           </button>
+          <button
+            class="opt plain"
+            id="btn-mute"
+            type="button"
+            aria-pressed="false"
+          >
+            Mic mute
+          </button>
         </div>
       </div>
       <div class="group">
@@ -361,6 +369,29 @@
           aria-labelledby="lbl-edge"
           id="opt-edge"
         ></div>
+      </div>
+      <hr />
+      <div class="group">
+        <h2>Buttons</h2>
+        <ol>
+          <li>
+            Tablet, top edge: power (tap to turn the screen on or off, hold to
+            start or shut down) and the mic-mute slide switch with an orange
+            mark.
+          </li>
+          <li>
+            Tablet, right side: volume rocker. It also sets the dock speakers
+            while docked.
+          </li>
+          <li>Tablet, front: a sliding camera cover.</li>
+          <li>
+            Dock, top: a hidden touch area under the knit. Tap to stop alarms or
+            pause, hold to open Bluetooth pairing for 2 minutes.
+          </li>
+          <li>
+            Dock, underneath: a recessed emergency release and a reset pinhole.
+          </li>
+        </ol>
       </div>
       <hr />
       <div class="group">
@@ -1033,6 +1064,7 @@
     scene.add(blob);
 
     const internals = [];
+    let muteNub, muteMark, touchRing;
     const add = (parent, mesh, internal = false, shadow = true) => {
       if (shadow) {
         mesh.castShadow = true;
@@ -1149,7 +1181,7 @@
       pad.position.set(0, padY, -T / 2 - 0.004);
       pad.rotation.y = Math.PI;
       add(slab, pad, false, false);
-      for (let i = -2; i <= 2; i++) {
+      for (const i of [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
         const d = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), M.gold);
         d.position.set(i * 0.65, padY, -T / 2 - 0.007);
         d.rotation.y = Math.PI;
@@ -1186,6 +1218,80 @@
       );
       spk.rotation.x = Math.PI / 2;
       add(slab, at(spk, 9.2, -6.25, -0.45), true);
+      // buttons: power + mute switch on the top edge, volume rocker on the right side, camera cover
+      const btnMat = M.alu;
+      add(
+        slab,
+        at(
+          new THREE.Mesh(
+            new THREE.RoundedBoxGeometry(1.6, 0.36, 0.5, 3, 0.12),
+            btnMat,
+          ),
+          8.5,
+          H / 2 + 0.02,
+          0.2,
+        ),
+      );
+      add(
+        slab,
+        at(
+          new THREE.Mesh(
+            new THREE.RoundedBoxGeometry(0.36, 2.8, 0.5, 3, 0.12),
+            btnMat,
+          ),
+          W / 2 + 0.02,
+          4.8,
+          0.2,
+        ),
+      );
+      add(
+        slab,
+        at(
+          new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 0.46), M.pad),
+          -8.5,
+          H / 2 + 0.005,
+          0.2,
+        ),
+        false,
+        false,
+      );
+      muteNub = add(
+        slab,
+        at(
+          new THREE.Mesh(
+            new THREE.RoundedBoxGeometry(0.8, 0.3, 0.4, 3, 0.1),
+            btnMat,
+          ),
+          -8.1,
+          H / 2 + 0.06,
+          0.2,
+        ),
+      );
+      muteMark = add(
+        slab,
+        at(
+          new THREE.Mesh(
+            new THREE.BoxGeometry(0.6, 0.03, 0.3),
+            new THREE.MeshBasicMaterial({ color: 0xff8a1f, toneMapped: false }),
+          ),
+          -8.05,
+          H / 2 + 0.03,
+          0.2,
+        ),
+        false,
+        false,
+      );
+      muteMark.visible = false;
+      const camCover = new THREE.Mesh(
+        new THREE.ShapeGeometry(roundRect(1.5, 0.46, 0.23), 12),
+        M.pad,
+      );
+      add(slab, at(camCover, 0, H / 2 - 0.85, T / 2 + 0.009), false, false);
+      const camSlide = new THREE.Mesh(
+        new THREE.ShapeGeometry(roundRect(0.6, 0.36, 0.18), 12),
+        btnMat,
+      );
+      add(slab, at(camSlide, 0.42, H / 2 - 0.85, T / 2 + 0.012), false, false);
       // knit hand loop across the back, held by two aluminium clips
       {
         const y = 2.0,
@@ -1440,7 +1546,7 @@
       );
       pinPad.position.z = 0.004;
       pins.add(pinPad);
-      for (let i = -2; i <= 2; i++) {
+      for (const i of [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
         const p = new THREE.Mesh(
           new THREE.CylinderGeometry(0.12, 0.12, 0.16, 16),
           M.gold,
@@ -1517,6 +1623,19 @@
           true,
         );
       }
+      // hidden touch area on top: a faint ring stitched into the knit
+      touchRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.0, 1.12, 48),
+        new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.35,
+          toneMapped: false,
+        }),
+      );
+      touchRing.rotation.x = -Math.PI / 2;
+      touchRing.position.set(-8.5, BV + 3.8 + BV + 0.006, -1.2);
+      dock.add(touchRing);
       // status LED on the top
       const led = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), M.led);
       led.rotation.x = -Math.PI / 2;
@@ -1611,6 +1730,20 @@
     const led = document.getElementById("led"),
       statusText = document.getElementById("status-text");
     btnSpin.setAttribute("aria-pressed", String(state.spin));
+    const btnMute = document.getElementById("btn-mute");
+    btnMute.addEventListener("click", () => {
+      const on = btnMute.getAttribute("aria-pressed") !== "true";
+      btnMute.setAttribute("aria-pressed", String(on));
+      muteNub.position.x = on ? -8.9 : -8.1;
+      muteMark.visible = on;
+      status(
+        on ? "warn" : "",
+        on
+          ? "Microphones cut in hardware, on the tablet and in the dock."
+          : "Microphones on.",
+      );
+      dirty = true;
+    });
     btnSpin.addEventListener("click", () => {
       state.spin = !state.spin;
       controls.autoRotate = state.spin;
