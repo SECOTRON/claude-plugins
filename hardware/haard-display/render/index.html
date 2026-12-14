@@ -353,6 +353,15 @@
           id="opt-light"
         ></div>
       </div>
+      <div class="group">
+        <div class="label" id="lbl-edge">Edge light (tablet)</div>
+        <div
+          class="opts"
+          role="group"
+          aria-labelledby="lbl-edge"
+          id="opt-edge"
+        ></div>
+      </div>
       <hr />
       <div class="group">
         <h2>Audio, voice and light</h2>
@@ -376,6 +385,12 @@
             The dock joins your Zigbee network as a router, through an ESP32-C6.
             It shows up in Home Assistant as an RGBW light, a magnet lock, a
             docked sensor and a release button.
+          </li>
+          <li>
+            A frosted light guide runs around all four sides of the screen, fed
+            by about 140 RGBW LEDs. It can follow the base light, show a timer
+            running round the edge, or pulse while the assistant listens. On
+            battery it dims to save power.
           </li>
         </ol>
       </div>
@@ -478,6 +493,7 @@
       t: 0,
       seq: null,
       light: "warm",
+      edge: "match",
     };
     const LIGHTS = {
       off: { name: "Off" },
@@ -510,16 +526,25 @@
             .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
           key === "finish"
             ? applyFinish()
-            : key === "light"
-              ? applyLight()
-              : drawScreen();
+            : key === "edge"
+              ? applyEdge(performance.now() / 1000)
+              : key === "light"
+                ? applyLight()
+                : drawScreen();
         });
         box.append(b);
       }
     }
     buildOpts("opt-finish", FINISHES, "finish", true);
     buildOpts("opt-screen", SCREENS, "screen");
+    const EDGES = {
+      off: "Off",
+      match: "Match base",
+      timer: "Timer",
+      listen: "Listening",
+    };
     buildOpts("opt-light", LIGHTS, "light");
+    buildOpts("opt-edge", EDGES, "edge");
 
     if (!window.THREE || !THREE.OrbitControls || !THREE.RoundedBoxGeometry) {
       stage.insertAdjacentHTML(
@@ -1259,6 +1284,76 @@
         );
       }
     }
+    // edge light: instanced LED segments behind a frosted guide around the slab's sides
+    const EDGE_N = 140;
+    const edgeMesh = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshBasicMaterial({ toneMapped: false }),
+      EDGE_N,
+    );
+    {
+      const path = roundRect(W + 0.06, H + 0.06, 1.25);
+      const pts = path.getSpacedPoints(EDGE_N);
+      const m = new THREE.Matrix4(),
+        q = new THREE.Quaternion(),
+        sc = new THREE.Vector3(),
+        pos = new THREE.Vector3();
+      for (let i = 0; i < EDGE_N; i++) {
+        const a = pts[i],
+          b = pts[(i + 1) % EDGE_N];
+        const len = a.distanceTo(b) + 0.02;
+        pos.set((a.x + b.x) / 2, (a.y + b.y) / 2, -0.2);
+        q.setFromAxisAngle(
+          new THREE.Vector3(0, 0, 1),
+          Math.atan2(b.y - a.y, b.x - a.x),
+        );
+        sc.set(len, 0.08, 0.32);
+        edgeMesh.setMatrixAt(i, m.compose(pos, q, sc));
+        edgeMesh.setColorAt(i, new THREE.Color(0x000000));
+      }
+      // order segments clockwise from the top centre for the timer
+      edgeMesh.userData.order = pts
+        .slice(0, EDGE_N)
+        .map((p, i) => [
+          i,
+          (Math.atan2(p.x, p.y) + Math.PI * 2) % (Math.PI * 2),
+        ])
+        .sort((x, y) => x[1] - y[1])
+        .map((x) => x[0]);
+    }
+    slab.add(edgeMesh);
+    const edgeOff = new THREE.Color("#cfd0cc"),
+      tmpC = new THREE.Color();
+    function applyEdge(time) {
+      const base = LIGHTS[state.light];
+      const order = edgeMesh.userData.order;
+      for (let k = 0; k < EDGE_N; k++) {
+        const i = order[k];
+        let c = edgeOff,
+          lvl = 1;
+        if (state.edge === "match" && base.color) {
+          c = tmpC.set(base.color);
+          lvl =
+            base.level * (base.pulse ? 0.55 + 0.45 * Math.sin(time * 4) : 1);
+        } else if (state.edge === "timer") {
+          const prog = (time / 8) % 1;
+          c = tmpC.set(k / EDGE_N < prog ? "#ffb347" : "#3a2a18");
+          lvl = k / EDGE_N < prog ? 1 : 0.6;
+        } else if (state.edge === "listen") {
+          c = tmpC.set("#3fe0d0");
+          lvl =
+            0.35 +
+            0.65 * Math.max(0, Math.sin(time * 5 - (k / EDGE_N) * Math.PI * 6));
+        }
+        edgeMesh.setColorAt(
+          i,
+          c === edgeOff ? c : tmpC.clone().multiplyScalar(lvl),
+        );
+      }
+      edgeMesh.instanceColor.needsUpdate = true;
+      dirty = true;
+    }
+
     slab.rotation.x = -A;
     slab.position.set(0, cy, cz);
     scene.add(slab);
@@ -1441,6 +1536,7 @@
     scene.add(glow);
     M.fabric.emissiveMap = knit;
     function applyLight(time = 0) {
+      if (state.edge === "match") applyEdge(time);
       const L = LIGHTS[state.light];
       if (!L.color) {
         glowMat.opacity = 0;
@@ -1588,6 +1684,12 @@
         dirty = true;
       }
       if (LIGHTS[state.light].pulse) applyLight(nowMs / 1000);
+      if (
+        state.edge === "timer" ||
+        state.edge === "listen" ||
+        (state.edge === "match" && LIGHTS[state.light].pulse)
+      )
+        applyEdge(nowMs / 1000);
       controls.update();
       if (dirty || controls.autoRotate) {
         renderer.render(scene, camera);
@@ -1598,6 +1700,7 @@
 
     applyFinish();
     applyLight();
+    applyEdge(0);
     drawScreen();
     if (document.fonts)
       document.fonts
