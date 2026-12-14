@@ -375,11 +375,11 @@
         <h2>Design review fixes</h2>
         <ol>
           <li>
-            Sound, 2.1: two 2-inch drivers in the ends of the dock fire sideways
-            and 20° forward for clarity and stereo width. A 2.5-inch woofer
-            under the sloping rear fires up and back, Nest Hub style, using the
-            wall behind for bass down to about 75–85 Hz. Two DSP amplifiers
-            (TAS5805M) handle EQ, loudness and room tuning.
+            Sound: two 40 mm drivers in the ends of the dock fire sideways and
+            20° forward, the only size that fits the dock height. A passive
+            radiator under the sloping rear adds bass, using the wall behind,
+            Nest Hub style. One DSP amplifier (TAS5805M) handles EQ, loudness
+            and room tuning.
           </li>
           <li>
             Heat: an aluminium mid-frame with a graphite sheet spreads processor
@@ -430,8 +430,9 @@
           <li>Tablet, front: a sliding camera cover.</li>
           <li>
             Tablet, left side: a USB-C port for charging away from the dock (USB
-            Power Delivery up to 45 W), for keyboards and storage, and on the
-            Orange Pi 5 for an external monitor.
+            Power Delivery up to 45 W), for keyboards and storage, and for an
+            external monitor if the carrier board routes the RK3576 DisplayPort
+            output to USB-C.
           </li>
           <li>
             Every control has a debossed symbol on the back next to it (power,
@@ -516,9 +517,10 @@
             while the assistant listens. On battery it dims to save power.
           </li>
           <li>
-            A flat 2-cell LiPo pouch of about 48 Wh gives 3 to 4 hours off the
-            dock with the Orange Pi 5, or 4 to 5 hours with a Raspberry Pi 5. It
-            charges through the pogo pins while docked.
+            A flat 2-cell LiPo pouch of about 30–36 Wh, the most that fits in 8
+            mm, gives 3 to 4 hours off the dock with the Radxa CM4 (RK3576)
+            compute module on a flat carrier board. It charges through the pogo
+            pins or USB-C.
           </li>
         </ol>
       </div>
@@ -535,19 +537,22 @@
             when the computer is off, because the dock powers it.
           </li>
           <li>
-            The ESP32 in the dock fires a short pulse into the four
-            electro-permanent magnets, which switches them off. Lift the screen
-            away freely.
+            The ESP32 in the dock sends current through the coils around the
+            four magnets. The coils cancel the magnets' field and the screen
+            comes free. Lift it away.
           </li>
           <li>
-            When you put it back, a hall sensor sees the screen. After half a
-            second, a second pulse switches the magnets on again.
+            The current stops after two seconds or once the screen is gone, and
+            the magnets hold again. When you put it back, a hall sensor sees the
+            screen and the magnets pull it home.
           </li>
         </ol>
         <p class="note">
-          Electro-permanent magnets use power only during the 1 ms switching
-          pulse. In a power cut they stay locked, and a capacitor bank in the
-          dock keeps enough energy for one release.
+          Each magnet is a plain N52 magnet in a steel cup with a coil around
+          it, sitting behind a thin window in the knit. It holds without power
+          and uses about 1–2 A only while releasing. In a power cut it stays
+          locked, and a capacitor bank in the dock keeps enough energy for one
+          release.
         </p>
       </div>
       <hr />
@@ -555,8 +560,8 @@
         <h2>Stability</h2>
         <table>
           <tr>
-            <td>Magnet hold, locked (4 × 8 N)</td>
-            <td>≈ 32 N</td>
+            <td>Magnet hold (4 coil magnets, through the knit window)</td>
+            <td>≈ 24–32 N</td>
           </tr>
           <tr>
             <td>Magnet hold, released (alignment magnets only)</td>
@@ -1230,7 +1235,7 @@
 
     // Dimensions in cm. Y up, front = +Z.
     const W = 25.8,
-      H = 16.8,
+      H = 17.7,
       T = 1.8,
       A = deg(16),
       sinA = Math.sin(A),
@@ -1777,7 +1782,7 @@
       add(
         slab,
         at(
-          new THREE.Mesh(new THREE.BoxGeometry(10, 6.2, 0.2), M.pcb),
+          new THREE.Mesh(new THREE.BoxGeometry(12, 6.5, 0.12), M.pcb),
           -3,
           4.2,
           -0.15,
@@ -1787,7 +1792,7 @@
       add(
         slab,
         at(
-          new THREE.Mesh(new THREE.BoxGeometry(7.5, 5.5, 0.35), M.steel),
+          new THREE.Mesh(new THREE.BoxGeometry(5.5, 4.0, 0.47), M.steel),
           -3,
           4.2,
           -0.45,
@@ -1815,11 +1820,11 @@
         ),
         true,
       );
-      // 2S LiPo pouch, about 48 Wh, for 3 to 4 hours off the dock
+      // 2S LiPo pouch, about 30-36 Wh (what really fits), 3 to 4 hours with the RK3576
       add(
         slab,
         at(
-          new THREE.Mesh(new THREE.BoxGeometry(15, 7, 0.8), M.cell),
+          new THREE.Mesh(new THREE.BoxGeometry(14.5, 6.5, 0.8), M.cell),
           -1,
           -4.3,
           -0.25,
@@ -2019,12 +2024,15 @@
           pd.rotation.x = Math.PI / 2 - A;
           dock.add(pd);
         }
-      // electro-permanent magnets behind the front face
+      // coil magnets (option A): N52 magnet in a steel cup with a bucking coil, behind a thin knit window
       const epmBase = facePoint(1.9, BV - 1.0);
       for (const x of [-7.5, -3, 3, 7.5]) {
-        const e = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.0, 1.4), M.epm);
+        const e = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.9, 0.9, 1.2, 28),
+          M.epm,
+        );
         e.position.set(x, epmBase.y, epmBase.z);
-        e.rotation.x = -A;
+        e.rotation.x = Math.PI / 2 - A;
         add(dock, e, true);
       }
       // hall sensor
@@ -2043,7 +2051,7 @@
       add(
         dock,
         at(
-          new THREE.Mesh(new THREE.BoxGeometry(17, 0.5, 3.4), M.steel),
+          new THREE.Mesh(new THREE.BoxGeometry(15, 0.6, 4.0), M.steel),
           0,
           0.75,
           1.4,
@@ -2054,19 +2062,19 @@
       // passive bass radiator on top (bass spreads round the tablet)
       for (const sgn of [-1, 1]) {
         const s = new THREE.Mesh(
-          new THREE.CylinderGeometry(2.1, 1.3, 2.2, 32),
+          new THREE.CylinderGeometry(1.95, 1.2, 2.3, 32),
           M.cone,
         );
-        s.position.set(sgn * 9.9, 3.0, -1.4);
+        s.position.set(sgn * 9.8, 2.9, -1.4);
         s.rotation.set(0, -sgn * deg(20), (-sgn * Math.PI) / 2);
         add(dock, s, true);
       }
-      // 3-inch woofer in the deeper rear, firing up and back like a Nest Hub (2.1 system)
+      // passive radiator under the sloping rear (a woofer does not fit the height)
       const woofer = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.7, 1.6, 2.0, 40),
+        new THREE.RoundedBoxGeometry(6.5, 0.5, 4.0, 3, 0.2),
         M.cone,
       );
-      woofer.position.set(0, 2.9, -4.2);
+      woofer.position.set(0, 3.6, -4.2);
       woofer.rotation.x = -Math.atan(1.6 / 9.9);
       add(dock, woofer, true);
       // ESP32-S3 running ESPHome bluetooth_proxy for Home Assistant
@@ -2379,7 +2387,7 @@
             M.led.color.setHex(LED.release);
           } else if (t < 1.1) {
             epm(false);
-            status("warn", "Release pulse sent. Magnets are off.");
+            status("warn", "Release current on. The coils cancel the magnets.");
           } else if (t < 2.4) {
             lift.p = ease(Math.min(1, (t - 1.1) / 1.3));
             status(
