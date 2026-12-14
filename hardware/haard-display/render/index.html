@@ -397,8 +397,10 @@
           <li>
             Black anodised aluminium badges, laser-engraved per device with the
             Matter QR and setup code, the Zigbee install code, serial number and
-            CE and WEEE marks. One sits on the back of the tablet under the
-            loop, one on the back of the dock. The codes shown are examples.
+            CE and WEEE marks. The tablet badge sits on the lower back, where it
+            lies against the dock, and the dock badge sits underneath between
+            the two silicone feet. Neither is visible while the tablet is
+            docked. The codes shown are examples.
           </li>
           <li>
             X-ray shows the antenna keep-out zones: blue for Zigbee, purple for
@@ -1394,7 +1396,7 @@
         roughness: 0.35,
       });
       const badge = new THREE.Mesh(
-        new THREE.ShapeGeometry(roundRect(4.6, 2.0, 0.3), 12),
+        new THREE.ShapeGeometry(roundRect(3.4, 1.45, 0.25), 12),
         badgeMat,
       );
       badge.geometry.computeBoundingBox();
@@ -1409,7 +1411,8 @@
             (pos.getY(i) - bb.min.y) / (bb.max.y - bb.min.y),
           );
       }
-      add(slab, at(badge, 0, -2.6, -T / 2 - 0.006), false, false).rotation.y =
+      // on the lower back, the part that lies against the dock face: hidden while docked
+      add(slab, at(badge, -6, -5.4, -T / 2 - 0.006), false, false).rotation.y =
         Math.PI;
       // antenna keep-out zones (X-ray): Zigbee top right, Wi-Fi/Bluetooth top left
       add(
@@ -1756,10 +1759,22 @@
         dock,
         at(
           new THREE.Mesh(
-            new THREE.RoundedBoxGeometry(L - 3, 0.16, 6.2, 2, 0.07),
+            new THREE.RoundedBoxGeometry(8.5, 0.16, 6.2, 2, 0.07),
             M.silicone,
           ),
-          0,
+          -6.25,
+          0.08,
+          -1.0,
+        ),
+      );
+      add(
+        dock,
+        at(
+          new THREE.Mesh(
+            new THREE.RoundedBoxGeometry(8.5, 0.16, 6.2, 2, 0.07),
+            M.silicone,
+          ),
+          6.25,
           0.08,
           -1.0,
         ),
@@ -1875,8 +1890,9 @@
             (pos.getX(i) - bb.min.x) / (bb.max.x - bb.min.x),
             (pos.getY(i) - bb.min.y) / (bb.max.y - bb.min.y),
           );
-        db.rotation.y = Math.PI;
-        dock.add(at(db, -6, 2.45, -5.0 - BV - 0.006));
+        // underneath, between the two silicone feet
+        db.rotation.x = Math.PI / 2;
+        dock.add(at(db, 0, -0.004, -1.0));
         add(
           dock,
           at(
