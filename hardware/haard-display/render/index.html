@@ -473,6 +473,13 @@
         <h2>Audio, voice and light</h2>
         <ol>
           <li>
+            Home Assistant Bluetooth proxy: a dedicated ESP32-S3 in the dock
+            runs ESPHome's bluetooth_proxy, always on and in a fixed spot. It
+            picks up BLE thermometers, plant sensors and locks, and can connect
+            to them. Keeping it on its own chip stays clear of the Bluetooth
+            audio and Zigbee radios.
+          </li>
+          <li>
             Docked, the screen's sound goes over the pogo pins (USB) to the
             dock's far-field mic array and amplifier. The big speakers and the
             mic array are wired in.
@@ -2027,6 +2034,17 @@
       woofer.position.set(0, 2.9, -4.2);
       woofer.rotation.x = -Math.atan(1.6 / 9.9);
       add(dock, woofer, true);
+      // ESP32-S3 running ESPHome bluetooth_proxy for Home Assistant
+      add(
+        dock,
+        at(
+          new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.15, 1.8), M.pcb),
+          -4.5,
+          1.4,
+          -1.5,
+        ),
+        true,
+      );
       // controller board + capacitor bank
       add(
         dock,
