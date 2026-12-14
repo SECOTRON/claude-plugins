@@ -376,9 +376,9 @@
         <ol>
           <li>
             Sound, 2.1: two 2-inch drivers in the ends of the dock fire sideways
-            and 20° forward for clarity and stereo width. A 3-inch woofer in the
-            3 cm deeper rear fires up and back, Nest Hub style, using the wall
-            behind for bass down to about 70–80 Hz. Two DSP amplifiers
+            and 20° forward for clarity and stereo width. A 2.5-inch woofer
+            under the sloping rear fires up and back, Nest Hub style, using the
+            wall behind for bass down to about 75–85 Hz. Two DSP amplifiers
             (TAS5805M) handle EQ, loudness and room tuning.
           </li>
           <li>
@@ -550,11 +550,11 @@
           </tr>
           <tr>
             <td>Push to tip it, top edge of screen</td>
-            <td>≈ 9 N</td>
+            <td>≈ 8 N</td>
           </tr>
           <tr>
             <td>Push to tip it, middle of screen</td>
-            <td>≈ 20 N</td>
+            <td>≈ 18 N</td>
           </tr>
           <tr>
             <td>Normal tap or swipe</td>
@@ -562,7 +562,7 @@
           </tr>
           <tr>
             <td>Weight: screen / dock incl. 400 g steel ballast</td>
-            <td>800 / 950 g</td>
+            <td>800 / 800 g</td>
           </tr>
           <tr>
             <td>Footprint</td>
@@ -1890,11 +1890,11 @@
       new THREE.Vector2(-8.0, 0),
       new THREE.Vector2(3.0, 0),
       new THREE.Vector2(3.0 - 3.8 * Math.tan(A), 3.8),
-      new THREE.Vector2(-8.0, 3.8),
+      new THREE.Vector2(-8.0, 2.2),
     ];
     {
       const geo = new THREE.ExtrudeGeometry(
-        roundedPoly(core, [0.6, 0.3, 0.5, 1.6]),
+        roundedPoly(core, [0.5, 0.3, 0.5, 0.9]),
         {
           depth: L - 2 * BV,
           bevelEnabled: true,
@@ -1917,11 +1917,11 @@
         dock,
         at(
           new THREE.Mesh(
-            new THREE.RoundedBoxGeometry(8.5, 0.16, 8.8, 2, 0.07),
+            new THREE.RoundedBoxGeometry(8.0, 0.45, 7.6, 2, 0.15),
             M.silicone,
           ),
           -6.25,
-          0.08,
+          -0.175,
           -2.5,
         ),
       );
@@ -1929,11 +1929,11 @@
         dock,
         at(
           new THREE.Mesh(
-            new THREE.RoundedBoxGeometry(8.5, 0.16, 8.8, 2, 0.07),
+            new THREE.RoundedBoxGeometry(8.0, 0.45, 7.6, 2, 0.15),
             M.silicone,
           ),
           6.25,
-          0.08,
+          -0.175,
           -2.5,
         ),
       );
@@ -2001,7 +2001,7 @@
       add(
         dock,
         at(
-          new THREE.Mesh(new THREE.BoxGeometry(17, 0.8, 3.4), M.steel),
+          new THREE.Mesh(new THREE.BoxGeometry(17, 0.5, 3.4), M.steel),
           0,
           0.75,
           1.4,
@@ -2021,11 +2021,11 @@
       }
       // 3-inch woofer in the deeper rear, firing up and back like a Nest Hub (2.1 system)
       const woofer = new THREE.Mesh(
-        new THREE.CylinderGeometry(3.0, 1.8, 2.2, 40),
+        new THREE.CylinderGeometry(2.7, 1.6, 2.0, 40),
         M.cone,
       );
-      woofer.position.set(0, 3.1, -5.8);
-      woofer.rotation.x = deg(-35);
+      woofer.position.set(0, 2.9, -4.2);
+      woofer.rotation.x = -Math.atan(1.6 / 9.9);
       add(dock, woofer, true);
       // controller board + capacitor bank
       add(
@@ -2077,7 +2077,7 @@
           at(
             new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 2.2), M.zone),
             5.8,
-            4.9,
+            4.2,
             -3.2,
           ),
           true,
@@ -2088,7 +2088,7 @@
           at(
             new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 2.2), M.zoneBt),
             -5.8,
-            4.9,
+            4.2,
             -3.2,
           ),
           true,
@@ -2132,11 +2132,11 @@
       }
       for (let i = 0; i < 5; i++) {
         const v = new THREE.Mesh(
-          new THREE.ShapeGeometry(roundRect(0.18, 0.9, 0.09), 8),
+          new THREE.ShapeGeometry(roundRect(0.18, 0.6, 0.09), 8),
           M.pad,
         );
         v.rotation.y = Math.PI;
-        dock.add(at(v, -7.4 + i * 0.45, 2.0, -8.0 - BV - 0.006));
+        dock.add(at(v, -7.4 + i * 0.45, 1.9, -8.0 - BV - 0.006));
       }
       // USB-C PD 65 W power input on the back, right
       {
@@ -2145,7 +2145,7 @@
           M.pad,
         );
         usbIn.rotation.y = Math.PI;
-        dock.add(at(usbIn, 8, 2.4, -8.0 - BV - 0.006));
+        dock.add(at(usbIn, 8, 1.9, -8.0 - BV - 0.006));
       }
       // hidden touch area on top: a faint ring stitched into the knit
       touchRing = new THREE.Mesh(
@@ -2157,20 +2157,28 @@
           toneMapped: false,
         }),
       );
-      touchRing.rotation.x = -Math.PI / 2;
-      touchRing.position.set(-8.5, BV + 3.8 + BV + 0.006, -1.2);
+      touchRing.rotation.x = -Math.PI / 2 - Math.atan(1.6 / 9.9);
+      touchRing.position.set(
+        -8.5,
+        BV + 3.8 - 0.91 * (1.6 / 9.9) + BV + 0.01,
+        1.0,
+      );
       dock.add(touchRing);
       // status LED on the top
       const led = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), M.led);
-      led.rotation.x = -Math.PI / 2;
-      led.position.set(9.5, BV + 3.8 + BV + 0.004, -1.2);
+      led.rotation.x = -Math.PI / 2 - Math.atan(1.6 / 9.9);
+      led.position.set(9.5, BV + 3.8 - 0.91 * (1.6 / 9.9) + BV + 0.01, 1.0);
       dock.add(led);
     }
     // put the dock face flush with the back of the screen
     const n = new THREE.Vector2(cosA, sinA); // (z, y)
+    const DOCK_LIFT = 0.4; // shadow gap: the knit body floats 4 mm above the table on recessed feet
     const gap = 0.02;
-    const zd = (n.x * cz + n.y * cy - T / 2 - gap - n.y * BV - BV) / n.x - 3.0;
+    const zd =
+      (n.x * cz + n.y * cy - T / 2 - gap - n.y * (BV + DOCK_LIFT) - BV) / n.x -
+      3.0;
     dock.position.z = zd;
+    dock.position.y = DOCK_LIFT;
     // RGBW under-glow: a soft coloured pool on the table plus a faint glow through the knit
     const glowTex = (() => {
       const c = document.createElement("canvas");
