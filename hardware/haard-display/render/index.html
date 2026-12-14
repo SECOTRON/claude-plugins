@@ -1,0 +1,1168 @@
+<title>Haard Smart Display</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"
+/>
+<style>
+  /* Layout: studio viewer on the left, material picker + spec sheet on the right; stacks on phones. */
+  :root {
+    --bg: #e6e6e1;
+    --panel: #f3f2ee;
+    --ink: #1d1e1b;
+    --muted: #686a62;
+    --line: rgba(29, 30, 27, 0.12);
+    --brass: #8e6a2c;
+    --stage: #dcdcd5;
+    --floor: #d2d2ca;
+    --sel: rgba(142, 106, 44, 0.12);
+    --font-display: "Manrope", "Inter", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111210;
+      --panel: #1a1b18;
+      --ink: #ecebe5;
+      --muted: #9b9c93;
+      --line: rgba(236, 235, 229, 0.12);
+      --brass: #d2a95e;
+      --stage: #1c1d1a;
+      --floor: #2a2b26;
+      --sel: rgba(210, 169, 94, 0.14);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111210;
+    --panel: #1a1b18;
+    --ink: #ecebe5;
+    --muted: #9b9c93;
+    --line: rgba(236, 235, 229, 0.12);
+    --brass: #d2a95e;
+    --stage: #1c1d1a;
+    --floor: #2a2b26;
+    --sel: rgba(210, 169, 94, 0.14);
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-display);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 32px;
+  }
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    gap: 18px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  h1 span {
+    color: var(--brass);
+    font-weight: 300;
+  }
+  .lede {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 60ch;
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .stage {
+    position: relative;
+    height: clamp(380px, 74vh, 760px);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--stage);
+    border: 1px solid var(--line);
+  }
+  .stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+  .stage canvas:active {
+    cursor: grabbing;
+  }
+  .hint {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    font: 12px/1.3 var(--font-mono);
+    color: var(--muted);
+    background: color-mix(in srgb, var(--panel) 80%, transparent);
+    padding: 6px 10px;
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  .fail {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  aside {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px;
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+  }
+  .group {
+    display: grid;
+    gap: 10px;
+  }
+  .label {
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px 8px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: 500 13px var(--font-display);
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background 0.15s;
+  }
+  .opt.plain {
+    padding-left: 12px;
+  }
+  .opt:hover {
+    border-color: var(--brass);
+  }
+  .opt[aria-pressed="true"] {
+    border-color: var(--brass);
+    background: var(--sel);
+  }
+  .opt:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+    flex: none;
+  }
+  .toggles {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 14px;
+    font-size: 13px;
+  }
+  dt {
+    color: var(--muted);
+    font: 400 12px/1.5 var(--font-mono);
+  }
+  dd {
+    margin: 0;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 0;
+  }
+  .foot {
+    font: 12px/1.5 var(--font-mono);
+    color: var(--muted);
+    margin: 0;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Haard <span>10.1" open smart display</span></h1>
+    <p class="lede">
+      Fabric-wrapped speaker base, oiled wood end caps and a floating wood frame
+      that leans back 18°. Runs Home Assistant with the matching Haard theme.
+    </p>
+  </header>
+
+  <div class="wrap">
+    <div class="stage" id="stage">
+      <div class="hint" id="hint">Drag to orbit · scroll or pinch to zoom</div>
+    </div>
+
+    <aside aria-label="Materials and specs">
+      <div class="group">
+        <div class="label" id="lbl-wood">Wood</div>
+        <div
+          class="opts"
+          role="group"
+          aria-labelledby="lbl-wood"
+          id="opt-wood"
+        ></div>
+      </div>
+      <div class="group">
+        <div class="label" id="lbl-fabric">Fabric</div>
+        <div
+          class="opts"
+          role="group"
+          aria-labelledby="lbl-fabric"
+          id="opt-fabric"
+        ></div>
+      </div>
+      <div class="group">
+        <div class="label" id="lbl-screen">Screen</div>
+        <div
+          class="opts"
+          role="group"
+          aria-labelledby="lbl-screen"
+          id="opt-screen"
+        ></div>
+      </div>
+      <div class="group">
+        <div class="label">View</div>
+        <div class="toggles">
+          <button
+            class="opt plain"
+            id="btn-explode"
+            aria-pressed="false"
+            type="button"
+          >
+            Exploded view
+          </button>
+          <button
+            class="opt plain"
+            id="btn-spin"
+            aria-pressed="true"
+            type="button"
+          >
+            Turntable
+          </button>
+        </div>
+      </div>
+      <hr />
+      <dl>
+        <dt>Size</dt>
+        <dd>280 × 128 × 256 mm (W × D × H)</dd>
+        <dt>Screen</dt>
+        <dd>10.1" IPS, 1280 × 800, touch</dd>
+        <dt>Brain</dt>
+        <dd>Raspberry Pi 5, 4–8 GB</dd>
+        <dt>Audio</dt>
+        <dd>2 × 2" full-range drivers, 2 × 15 W class-D</dd>
+        <dt>Voice</dt>
+        <dd>
+          4-mic far-field array with echo cancellation, hidden under the fabric
+        </dd>
+        <dt>Privacy</dt>
+        <dd>Hardware mic-mute slider in the right end cap</dd>
+        <dt>Power</dt>
+        <dd>One USB-C PD cable, rear of the left cap</dd>
+        <dt>Build</dt>
+        <dd>
+          PETG shell wrapped in acoustic fabric; caps and frame CNC-cut from 25
+          mm hardwood, oiled
+        </dd>
+      </dl>
+      <hr />
+      <p class="foot">
+        Live render in your browser. Parametric CAD:
+        <code>hardware/haard-display/case/haard.scad</code>
+      </p>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+  (() => {
+    const stage = document.getElementById("stage");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ---------- options ----------
+    const WOODS = {
+      walnut: {
+        name: "Walnut",
+        base: [92, 58, 36],
+        dark: [44, 26, 15],
+        light: [128, 86, 54],
+        swatch: "#5c3a24",
+      },
+      oak: {
+        name: "Oak",
+        base: [182, 140, 94],
+        dark: [128, 92, 56],
+        light: [212, 172, 122],
+        swatch: "#b68c5e",
+      },
+      ash: {
+        name: "Ash",
+        base: [216, 196, 164],
+        dark: [170, 148, 116],
+        light: [236, 222, 196],
+        swatch: "#d8c4a4",
+      },
+    };
+    const FABRICS = {
+      charcoal: { name: "Charcoal", color: "#45464a" },
+      sand: { name: "Sand", color: "#cdbfa8" },
+      sage: { name: "Sage", color: "#86947f" },
+      mist: { name: "Mist", color: "#8c9bab" },
+    };
+    const SCREENS = {
+      dark: "Dashboard, dark",
+      light: "Dashboard, light",
+      photo: "Photo frame",
+      off: "Off",
+    };
+    const state = {
+      wood: "walnut",
+      fabric: "charcoal",
+      screen: "dark",
+      explode: 0,
+      explodeTarget: 0,
+      spin: !reduce,
+    };
+
+    function buildOpts(id, map, key, dotFn) {
+      const box = document.getElementById(id);
+      for (const [k, v] of Object.entries(map)) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt" + (dotFn ? "" : " plain");
+        b.id = id + "-" + k;
+        b.setAttribute("aria-pressed", String(state[key] === k));
+        if (dotFn) {
+          const d = document.createElement("span");
+          d.className = "dot";
+          d.style.background = dotFn(v);
+          b.append(d);
+        }
+        b.append(typeof v === "string" ? v : v.name);
+        b.addEventListener("click", () => {
+          state[key] = k;
+          box
+            .querySelectorAll("button")
+            .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          apply(key);
+        });
+        box.append(b);
+      }
+    }
+    buildOpts("opt-wood", WOODS, "wood", (v) => v.swatch);
+    buildOpts("opt-fabric", FABRICS, "fabric", (v) => v.color);
+    buildOpts("opt-screen", SCREENS, "screen");
+
+    const btnExplode = document.getElementById("btn-explode");
+    const btnSpin = document.getElementById("btn-spin");
+    btnSpin.setAttribute("aria-pressed", String(state.spin));
+    btnExplode.addEventListener("click", () => {
+      state.explodeTarget = state.explodeTarget ? 0 : 1;
+      btnExplode.setAttribute("aria-pressed", String(!!state.explodeTarget));
+    });
+    btnSpin.addEventListener("click", () => {
+      state.spin = !state.spin;
+      btnSpin.setAttribute("aria-pressed", String(state.spin));
+      if (controls) controls.autoRotate = state.spin;
+    });
+
+    if (!window.THREE || !THREE.OrbitControls) {
+      stage.insertAdjacentHTML(
+        "beforeend",
+        '<div class="fail">The 3D library did not load. Check your connection and reload the page.</div>',
+      );
+      return;
+    }
+
+    // ---------- renderer ----------
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        preserveDrawingBuffer: true,
+      });
+    } catch (e) {
+      stage.insertAdjacentHTML(
+        "beforeend",
+        '<div class="fail">This browser cannot show WebGL, so the 3D render is unavailable.</div>',
+      );
+      return;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(
+      new THREE.RoomEnvironment(),
+      0.04,
+    ).texture;
+
+    const camera = new THREE.PerspectiveCamera(28, 1, 1, 600);
+    camera.position.set(46, 26, 58);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 11, 0);
+    controls.enableDamping = true;
+    controls.minDistance = 34;
+    controls.maxDistance = 140;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.autoRotate = state.spin;
+    controls.autoRotateSpeed = 0.7;
+    controls.enablePan = false;
+
+    scene.add(new THREE.HemisphereLight(0xfff6ea, 0x3a3530, 0.35));
+    const key = new THREE.DirectionalLight(0xfff1de, 1.7);
+    key.position.set(-28, 52, 34);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    Object.assign(key.shadow.camera, {
+      left: -30,
+      right: 30,
+      top: 30,
+      bottom: -30,
+      near: 10,
+      far: 140,
+    });
+    key.shadow.normalBias = 0.04;
+    key.shadow.radius = 6;
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xdfe8ff, 0.55);
+    rim.position.set(40, 22, -30);
+    scene.add(rim);
+
+    const floorMat = new THREE.MeshStandardMaterial({
+      roughness: 0.92,
+      metalness: 0,
+    });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // ---------- procedural textures ----------
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const woodCache = {};
+    function woodTexture(id) {
+      if (woodCache[id]) return woodCache[id];
+      const W = WOODS[id],
+        N = 1024;
+      const c = document.createElement("canvas");
+      c.width = c.height = N;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(N, N);
+      let seed = 7 + id.length * 13;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      // fine fibres: smoothed random value per row, stretched along x
+      const fib = new Float32Array(N);
+      for (let y = 0; y < N; y++) fib[y] = rnd();
+      for (let pass = 0; pass < 2; pass++)
+        for (let y = 1; y < N - 1; y++)
+          fib[y] = (fib[y - 1] + fib[y] * 2 + fib[y + 1]) / 4;
+      const ph = [rnd() * 6, rnd() * 6, rnd() * 6];
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const fx = (x / N) * Math.PI * 2;
+          const t =
+            y * 0.055 +
+            9 * Math.sin(fx + ph[0]) +
+            3.5 * Math.sin(fx * 3 + y * 0.004 + ph[1]) +
+            1.2 * Math.sin(fx * 7 + ph[2]);
+          const ring = Math.pow(0.5 + 0.5 * Math.sin(t), 2.6);
+          const f =
+            (fib[(y + Math.round(2 * Math.sin(fx * 5))) & (N - 1)] - 0.5) * 1.6;
+          const n = (rnd() - 0.5) * 0.06;
+          const k = Math.min(
+            1,
+            Math.max(0, 0.45 + ring * 0.55 * -1 + 0.4 + f * 0.35 + n),
+          );
+          const i = (y * N + x) * 4;
+          for (let ch = 0; ch < 3; ch++) {
+            const lo = W.dark[ch],
+              hi = W.light[ch],
+              mid = W.base[ch];
+            img.data[i + ch] =
+              k < 0.5
+                ? lo + (mid - lo) * (k / 0.5)
+                : mid + (hi - mid) * ((k - 0.5) / 0.5);
+          }
+          img.data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1 / 30, 1 / 30);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = maxAniso;
+      return (woodCache[id] = tex);
+    }
+
+    function fabricTexture() {
+      const N = 256,
+        T = 8; // 32 threads per tile
+      const c = document.createElement("canvas");
+      c.width = c.height = N;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#7a7a7a";
+      ctx.fillRect(0, 0, N, N);
+      let seed = 3;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let j = 0; j < N / T; j++) {
+        for (let i = 0; i < N / T; i++) {
+          const over = (i + j) % 2 === 0;
+          const v = 190 + Math.round((rnd() - 0.5) * 40);
+          const g = ctx.createLinearGradient(
+            i * T,
+            j * T,
+            over ? i * T : (i + 1) * T,
+            over ? (j + 1) * T : j * T,
+          );
+          g.addColorStop(0, `rgb(${v - 50},${v - 50},${v - 50})`);
+          g.addColorStop(0.5, `rgb(${v},${v},${v})`);
+          g.addColorStop(1, `rgb(${v - 50},${v - 50},${v - 50})`);
+          ctx.fillStyle = g;
+          ctx.fillRect(i * T + 0.5, j * T + 0.5, T - 1, T - 1);
+        }
+      }
+      const img = ctx.getImageData(0, 0, N, N);
+      for (let p = 0; p < img.data.length; p += 4) {
+        const d = (rnd() - 0.5) * 26;
+        img.data[p] += d;
+        img.data[p + 1] += d;
+        img.data[p + 2] += d;
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1 / 3.2, 1 / 3.2);
+      tex.anisotropy = maxAniso;
+      return tex;
+    }
+
+    // ---------- screen UI ----------
+    const sc = document.createElement("canvas");
+    sc.width = 1280;
+    sc.height = 800;
+    const sx = sc.getContext("2d");
+    const screenTex = new THREE.CanvasTexture(sc);
+    screenTex.encoding = THREE.sRGBEncoding;
+    screenTex.anisotropy = maxAniso;
+    const F = "Manrope, Inter, system-ui, sans-serif";
+
+    function rr(x, y, w, h, r) {
+      sx.beginPath();
+      sx.roundRect ? sx.roundRect(x, y, w, h, r) : sx.rect(x, y, w, h);
+    }
+    function text(t, x, y, size, color, weight = 500, align = "left") {
+      sx.font = `${weight} ${size}px ${F}`;
+      sx.fillStyle = color;
+      sx.textAlign = align;
+      sx.fillText(t, x, y);
+    }
+    function now() {
+      const d = new Date();
+      const time = d.toLocaleTimeString("nl-BE", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      let date = d.toLocaleDateString("nl-BE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      });
+      date = date.charAt(0).toUpperCase() + date.slice(1);
+      return { time, date };
+    }
+
+    function drawDashboard(dark) {
+      const P = dark
+        ? {
+            a: "#2c2119",
+            b: "#120e0b",
+            card: "rgba(52,41,33,0.88)",
+            fg: "#f1e8dd",
+            mut: "#a89a8c",
+            acc: "#d6ae6e",
+            amb: "#e7b766",
+            sage: "#9fb095",
+            track: "rgba(255,235,210,0.10)",
+            off: "rgba(255,235,210,0.10)",
+          }
+        : {
+            a: "#f8f3ec",
+            b: "#e2d8cb",
+            card: "rgba(253,250,246,0.95)",
+            fg: "#2b211a",
+            mut: "#7a6d61",
+            acc: "#6b4428",
+            amb: "#d9a85b",
+            sage: "#7d8c74",
+            track: "rgba(60,40,25,0.10)",
+            off: "rgba(60,40,25,0.08)",
+          };
+      const g = sx.createRadialGradient(200, 0, 50, 400, 300, 1200);
+      g.addColorStop(0, P.a);
+      g.addColorStop(1, P.b);
+      sx.fillStyle = g;
+      sx.fillRect(0, 0, 1280, 800);
+      const { time, date } = now();
+      const card = (x, y, w, h) => {
+        rr(x, y, w, h, 26);
+        sx.fillStyle = P.card;
+        sx.fill();
+      };
+      const icon = (x, y, color, on) => {
+        sx.beginPath();
+        sx.arc(x, y, 26, 0, 7);
+        sx.fillStyle = on ? color + "33" : P.off;
+        sx.fill();
+        sx.beginPath();
+        sx.arc(x, y, 9, 0, 7);
+        sx.fillStyle = on ? color : P.mut;
+        sx.fill();
+      };
+
+      // left: clock, weather, agenda
+      text(time, 44, 176, 148, P.fg, 300);
+      text(date, 50, 226, 26, P.mut, 500);
+      card(48, 262, 352, 214);
+      sx.beginPath();
+      sx.arc(318, 330, 30, 0, 7);
+      sx.arc(352, 340, 24, 0, 7);
+      sx.arc(290, 346, 20, 0, 7);
+      sx.fillStyle = P.mut + "88";
+      sx.fill();
+      text("4°", 76, 360, 76, P.fg, 300);
+      text("Bewolkt · Gent", 80, 400, 20, P.mut);
+      [
+        ["di", "6°"],
+        ["wo", "8°"],
+        ["do", "5°"],
+        ["vr", "3°"],
+      ].forEach(([d, t], i) => {
+        text(d, 92 + i * 82, 440, 17, P.mut, 500, "center");
+        text(t, 92 + i * 82, 464, 19, P.fg, 700, "center");
+      });
+      card(48, 492, 352, 260);
+      text("VANDAAG", 76, 532, 15, P.mut, 700);
+      [
+        ["09:30", "Pakje ophalen", P.acc],
+        ["12:30", "Lunch met Sam", P.sage],
+        ["16:00", "Zwemles", P.amb],
+        ["19:30", "Voetbal op tv", P.mut],
+      ].forEach(([t, l, c], i) => {
+        const y = 576 + i * 46;
+        rr(76, y - 22, 5, 30, 3);
+        sx.fillStyle = c;
+        sx.fill();
+        text(t, 94, y, 18, P.mut, 500);
+        text(l, 160, y, 20, P.fg, 500);
+      });
+
+      // middle: rooms
+      [
+        ["Thuis", P.sage],
+        ["Alarm uit", P.acc],
+      ].forEach(([l, c], i) => {
+        const x = 428 + i * 136;
+        rr(x, 48, 124, 46, 23);
+        sx.fillStyle = P.card;
+        sx.fill();
+        sx.beginPath();
+        sx.arc(x + 24, 71, 7, 0, 7);
+        sx.fillStyle = c;
+        sx.fill();
+        text(l, x + 40, 78, 18, P.fg, 500);
+      });
+      card(428, 110, 424, 132);
+      icon(480, 160, P.amb, true);
+      text("Woonkamer", 526, 154, 24, P.fg, 700);
+      text("Aan · 80%", 526, 184, 18, P.mut);
+      rr(452, 206, 376, 16, 8);
+      sx.fillStyle = P.track;
+      sx.fill();
+      rr(452, 206, 300, 16, 8);
+      sx.fillStyle = P.amb;
+      sx.fill();
+      card(428, 258, 424, 96);
+      icon(480, 306, P.amb, false);
+      text("Keuken", 526, 300, 24, P.fg, 700);
+      text("Uit", 526, 330, 18, P.mut);
+      card(428, 370, 424, 124);
+      icon(480, 420, "#c98a5a", true);
+      text("Verwarming", 526, 414, 24, P.fg, 700);
+      text("Verwarmen naar 21°", 526, 444, 18, P.mut);
+      text("20.5°", 828, 428, 40, P.fg, 300, "right");
+      [
+        ["Opstaan", P.amb],
+        ["Weggaan", P.sage],
+      ].forEach(([l, c], i) => {
+        const x = 428 + i * 220;
+        card(x, 510, 204, 96);
+        icon(x + 50, 558, c, true);
+        text(l, x + 92, 566, 21, P.fg, 700);
+      });
+      card(428, 622, 424, 130);
+      icon(480, 672, P.acc, true);
+      text("Rolluiken", 526, 666, 24, P.fg, 700);
+      text("Open · 100%", 526, 696, 18, P.mut);
+      ["▲", "■", "▼"].forEach((s, i) => {
+        const x = 700 + i * 50;
+        sx.beginPath();
+        sx.arc(x, 718, 19, 0, 7);
+        sx.fillStyle = P.off;
+        sx.fill();
+        text(s, x, 725, 15, P.fg, 700, "center");
+      });
+
+      // right: music and doorbell
+      card(880, 48, 352, 372);
+      const art = sx.createLinearGradient(904, 72, 1208, 252);
+      art.addColorStop(0, "#d9a85b");
+      art.addColorStop(0.55, "#8a5a36");
+      art.addColorStop(1, "#2e2a3a");
+      rr(904, 72, 304, 180, 18);
+      sx.fillStyle = art;
+      sx.fill();
+      sx.beginPath();
+      sx.arc(1150, 120, 34, 0, 7);
+      sx.fillStyle = "rgba(255,240,215,0.55)";
+      sx.fill();
+      text("Nu speelt · Woonkamer", 904, 286, 15, P.mut, 700);
+      text("Late Light", 904, 320, 28, P.fg, 700);
+      text("Northern Rooms", 904, 348, 18, P.mut);
+      rr(904, 364, 304, 6, 3);
+      sx.fillStyle = P.track;
+      sx.fill();
+      rr(904, 364, 120, 6, 3);
+      sx.fillStyle = P.acc;
+      sx.fill();
+      // previous / pause / next, drawn as shapes so no emoji font kicks in
+      sx.fillStyle = P.fg;
+      const tri = (x, dir) => {
+        sx.beginPath();
+        sx.moveTo(x, 386);
+        sx.lineTo(x, 406);
+        sx.lineTo(x + dir * 14, 396);
+        sx.closePath();
+        sx.fill();
+      };
+      tri(996, -1);
+      sx.fillRect(978, 386, 3, 20);
+      sx.beginPath();
+      sx.arc(1056, 396, 26, 0, 7);
+      sx.fillStyle = P.off;
+      sx.fill();
+      sx.fillStyle = P.fg;
+      sx.fillRect(1048, 385, 5, 22);
+      sx.fillRect(1059, 385, 5, 22);
+      tri(1116, 1);
+      sx.fillRect(1131, 386, 3, 20);
+      card(880, 436, 352, 316);
+      sx.save();
+      rr(896, 452, 320, 236, 18);
+      sx.clip();
+      const cam = sx.createLinearGradient(0, 452, 0, 688);
+      cam.addColorStop(0, "#1d2430");
+      cam.addColorStop(1, "#3a3229");
+      sx.fillStyle = cam;
+      sx.fillRect(896, 452, 320, 236);
+      sx.fillStyle = "#4a3a2c";
+      sx.fillRect(1000, 500, 110, 188);
+      sx.fillStyle = "#6b5440";
+      sx.fillRect(1010, 510, 90, 178);
+      const lamp = sx.createRadialGradient(1140, 520, 4, 1140, 520, 120);
+      lamp.addColorStop(0, "rgba(255,214,150,0.9)");
+      lamp.addColorStop(1, "rgba(255,214,150,0)");
+      sx.fillStyle = lamp;
+      sx.fillRect(896, 452, 320, 236);
+      sx.fillStyle = "#555";
+      sx.fillRect(896, 660, 320, 28);
+      sx.restore();
+      sx.beginPath();
+      sx.arc(912, 724, 7, 0, 7);
+      sx.fillStyle = "#d65a4a";
+      sx.fill();
+      text("Voordeur · live", 928, 731, 19, P.fg, 700);
+    }
+
+    function drawPhoto() {
+      const g = sx.createLinearGradient(0, 0, 0, 800);
+      g.addColorStop(0, "#26314a");
+      g.addColorStop(0.45, "#c98e6a");
+      g.addColorStop(0.62, "#f2c58f");
+      sx.fillStyle = g;
+      sx.fillRect(0, 0, 1280, 800);
+      const sun = sx.createRadialGradient(820, 470, 10, 820, 470, 220);
+      sun.addColorStop(0, "rgba(255,236,200,1)");
+      sun.addColorStop(0.15, "rgba(255,220,170,0.9)");
+      sun.addColorStop(1, "rgba(255,200,150,0)");
+      sx.fillStyle = sun;
+      sx.fillRect(0, 0, 1280, 800);
+      const layers = [
+        ["#a77560", 470, 40, 0.004],
+        ["#7d5547", 530, 55, 0.006],
+        ["#553a35", 600, 50, 0.009],
+        ["#2f2224", 680, 40, 0.013],
+      ];
+      layers.forEach(([c, base, amp, f], k) => {
+        sx.beginPath();
+        sx.moveTo(0, 800);
+        for (let x = 0; x <= 1280; x += 8)
+          sx.lineTo(
+            x,
+            base -
+              amp * Math.sin(x * f + k * 1.7) -
+              amp * 0.4 * Math.sin(x * f * 2.7 + k),
+          );
+        sx.lineTo(1280, 800);
+        sx.closePath();
+        sx.fillStyle = c;
+        sx.fill();
+      });
+      const { time, date } = now();
+      text(time, 56, 700, 96, "rgba(255,248,238,0.96)", 300);
+      text(date + "  ·  4° Gent", 62, 744, 24, "rgba(255,248,238,0.78)", 500);
+    }
+
+    function drawScreen() {
+      if (state.screen === "off") {
+        sx.fillStyle = "#060606";
+        sx.fillRect(0, 0, 1280, 800);
+      } else if (state.screen === "photo") drawPhoto();
+      else drawDashboard(state.screen === "dark");
+      screenTex.needsUpdate = true;
+    }
+
+    // ---------- geometry (units: cm) ----------
+    const S = {
+      L: 28,
+      cap: 1.0,
+      D: 12,
+      H: 8.4,
+      R: 3.0,
+      fw: 26.2,
+      fh: 17.2,
+      ft: 2.2,
+      tilt: (18 * Math.PI) / 180,
+      gap: 0.2,
+      frontZ: 0.6,
+    };
+    function rrShape(w, h, r, cx = 0, cy = 0) {
+      const s = new THREE.Shape(),
+        x = cx - w / 2,
+        y = cy - h / 2;
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r);
+      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h);
+      s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r);
+      s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+    // rounded corners with real arcs look better on the base profile
+    function arcRect(w, h, r, cy) {
+      const s = new THREE.Shape(),
+        x0 = -w / 2,
+        y0 = cy - h / 2;
+      s.absarc(x0 + w - r, y0 + r, r, -Math.PI / 2, 0, false);
+      s.absarc(x0 + w - r, y0 + h - r, r, 0, Math.PI / 2, false);
+      s.absarc(x0 + r, y0 + h - r, r, Math.PI / 2, Math.PI, false);
+      s.absarc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5, false);
+      return s;
+    }
+    function centerX(geo) {
+      geo.computeBoundingBox();
+      const b = geo.boundingBox;
+      geo.translate(-(b.min.x + b.max.x) / 2, 0, 0);
+      return geo;
+    }
+
+    const woodMat = new THREE.MeshPhysicalMaterial({
+      roughness: 0.48,
+      metalness: 0,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.5,
+    });
+    const fabTex = fabricTexture();
+    const fabricMat = new THREE.MeshPhysicalMaterial({
+      map: fabTex,
+      bumpMap: fabTex,
+      bumpScale: 0.035,
+      roughness: 1,
+      metalness: 0,
+      sheen: 1,
+      sheenRoughness: 0.6,
+      sheenColor: new THREE.Color(0xffffff),
+    });
+
+    const device = new THREE.Group();
+    scene.add(device);
+    const profile = arcRect(S.D, S.H, S.R, S.H / 2);
+
+    const shellLen = S.L - 2 * S.cap;
+    const baseGeo = new THREE.ExtrudeGeometry(profile, {
+      depth: shellLen,
+      bevelEnabled: false,
+      curveSegments: 32,
+    });
+    baseGeo.rotateY(-Math.PI / 2);
+    centerX(baseGeo);
+    const base = new THREE.Mesh(baseGeo, fabricMat);
+    base.castShadow = base.receiveShadow = true;
+    device.add(base);
+
+    const capGeo = new THREE.ExtrudeGeometry(
+      arcRect(S.D - 0.1, S.H - 0.1, S.R - 0.05, S.H / 2),
+      {
+        depth: S.cap - 0.3,
+        bevelEnabled: true,
+        bevelThickness: 0.15,
+        bevelSize: 0.12,
+        bevelSegments: 5,
+        curveSegments: 32,
+      },
+    );
+    capGeo.rotateY(-Math.PI / 2);
+    centerX(capGeo);
+    const capL = new THREE.Mesh(capGeo, woodMat),
+      capR = new THREE.Mesh(capGeo, woodMat);
+    const capX = S.L / 2 - S.cap / 2;
+    capL.position.x = -capX;
+    capR.position.x = capX;
+    [capL, capR].forEach((m) => {
+      m.castShadow = m.receiveShadow = true;
+      device.add(m);
+    });
+
+    // mute slider on the right cap, USB-C on the left cap
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x141414,
+      roughness: 0.6,
+    });
+    const brass = new THREE.MeshStandardMaterial({
+      color: 0xc9a466,
+      roughness: 0.3,
+      metalness: 1,
+    });
+    const slot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, 0.42, 1.25),
+      darkMat,
+    );
+    slot.position.set(S.cap / 2 - 0.01, S.H - 2.0, -2.2);
+    capR.add(slot);
+    const nub = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.42), brass);
+    nub.position.set(S.cap / 2 + 0.04, S.H - 2.0, -2.55);
+    capR.add(nub);
+    const usb = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, 0.36, 0.95),
+      darkMat,
+    );
+    usb.position.set(-S.cap / 2 + 0.01, 2.0, -3.2);
+    capL.add(usb);
+
+    // frame: front face at local z = 0, bottom edge at local y = 0
+    const frameShape = rrShape(S.fw - 0.3, S.fh - 0.3, 1.0, 0, S.fh / 2);
+    frameShape.holes.push(rrShape(22.0, 13.8, 0.3, 0, S.fh / 2));
+    const frameGeo = new THREE.ExtrudeGeometry(frameShape, {
+      depth: S.ft - 0.3,
+      bevelEnabled: true,
+      bevelThickness: 0.15,
+      bevelSize: 0.15,
+      bevelSegments: 5,
+      curveSegments: 24,
+    });
+    frameGeo.translate(0, 0, -(S.ft - 0.15));
+    const frameInner = new THREE.Group();
+    const frame = new THREE.Mesh(frameGeo, woodMat);
+    frame.castShadow = frame.receiveShadow = true;
+    frameInner.add(frame);
+    const back = new THREE.Mesh(
+      new THREE.BoxGeometry(S.fw - 3, S.fh - 3, 0.3),
+      woodMat,
+    );
+    back.position.set(0, S.fh / 2, -S.ft + 0.3);
+    back.castShadow = true;
+    frameInner.add(back);
+    const bezel = new THREE.Mesh(
+      new THREE.BoxGeometry(22.2, 14.0, 0.4),
+      new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.15 }),
+    );
+    bezel.position.set(0, S.fh / 2, -0.56);
+    frameInner.add(bezel);
+    const screenMat = new THREE.MeshStandardMaterial({
+      color: 0x000000,
+      emissive: 0xffffff,
+      emissiveMap: screenTex,
+      roughness: 0.08,
+      metalness: 0,
+      toneMapped: false,
+    });
+    const screen = new THREE.Mesh(
+      new THREE.PlaneGeometry(21.7, 13.56),
+      screenMat,
+    );
+    screen.position.set(0, S.fh / 2, -0.35);
+    frameInner.add(screen);
+    const frameGroup = new THREE.Group();
+    frameGroup.add(frameInner);
+    frameGroup.rotation.x = -S.tilt;
+    const frameY = S.H + S.gap + S.ft * Math.sin(S.tilt);
+    frameGroup.position.set(0, frameY, S.frontZ);
+    device.add(frameGroup);
+
+    // stem shown only when exploded
+    const stem = new THREE.Mesh(new THREE.BoxGeometry(16, 3.0, 1.0), woodMat);
+    stem.position.set(0, -1.5, -S.ft / 2);
+    frameInner.add(stem);
+
+    // ---------- apply options ----------
+    function apply(k) {
+      if (!k || k === "wood") {
+        const t = woodTexture(state.wood);
+        woodMat.map = t;
+        woodMat.bumpMap = t;
+        woodMat.bumpScale = 0.012;
+        woodMat.needsUpdate = true;
+      }
+      if (!k || k === "fabric") {
+        const c = new THREE.Color(FABRICS[state.fabric].color);
+        fabricMat.color.copy(c).multiplyScalar(1.35);
+        fabricMat.sheenColor.copy(c).lerp(new THREE.Color(0xffffff), 0.35);
+      }
+      if (!k || k === "screen") drawScreen();
+    }
+    function applyTheme() {
+      const cs = getComputedStyle(document.documentElement);
+      const bg = new THREE.Color(
+        cs.getPropertyValue("--stage").trim() || "#dcdcd5",
+      );
+      scene.background = bg;
+      scene.fog = new THREE.Fog(bg, 110, 260);
+      floorMat.color.set(cs.getPropertyValue("--floor").trim() || "#d2d2ca");
+    }
+    apply();
+    applyTheme();
+    matchMedia("(prefers-color-scheme: dark)").addEventListener(
+      "change",
+      applyTheme,
+    );
+    new MutationObserver(applyTheme).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    if (document.fonts)
+      document.fonts
+        .load(`300 100px ${F}`)
+        .then(drawScreen)
+        .catch(() => {});
+    setInterval(drawScreen, 20000);
+
+    // ---------- sizing + loop ----------
+    function resize() {
+      const w = stage.clientWidth,
+        h = stage.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.fov = w < 560 ? 36 : 28;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(stage);
+    resize();
+
+    let firstMove = true;
+    controls.addEventListener("start", () => {
+      if (firstMove) {
+        firstMove = false;
+        document.getElementById("hint").hidden = true;
+      }
+    });
+
+    const ease = (t) => t * t * (3 - 2 * t);
+    function tick() {
+      state.explode +=
+        (state.explodeTarget - state.explode) * (reduce ? 1 : 0.08);
+      const e = ease(Math.min(1, Math.max(0, state.explode)));
+      capL.position.x = -capX - e * 6;
+      capR.position.x = capX + e * 6;
+      frameGroup.position.y = frameY + e * 9;
+      frameGroup.position.z = S.frontZ + e * 1.5;
+      stem.visible = e > 0.02;
+      controls.update();
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+</script>
