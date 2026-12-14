@@ -384,13 +384,21 @@
           <li>
             The dock joins your Zigbee network as a router, through an ESP32-C6.
             It shows up in Home Assistant as an RGBW light, a magnet lock, a
-            docked sensor and a release button.
+            docked sensor and a release button. The tablet has its own ESP32-C6
+            and joins as a second Zigbee device, an end device because it runs
+            on battery. It reports its edge light, battery level and whether it
+            is docked.
           </li>
           <li>
             A frosted light guide runs around all four sides of the screen, fed
             by about 50 side-emitting RGBW LEDs, capped at about 2 W. It can
             follow the base light, show a timer running round the edge, or pulse
             while the assistant listens. On battery it dims to save power.
+          </li>
+          <li>
+            A flat 2-cell LiPo pouch of about 48 Wh gives 3 to 4 hours off the
+            dock with the Orange Pi 5, or 4 to 5 hours with a Raspberry Pi 5. It
+            charges through the pogo pins while docked.
           </li>
         </ol>
       </div>
@@ -448,7 +456,7 @@
           </tr>
           <tr>
             <td>Weight: screen / dock incl. 400 g steel ballast</td>
-            <td>650 / 800 g</td>
+            <td>800 / 800 g</td>
           </tr>
           <tr>
             <td>Footprint</td>
@@ -1262,15 +1270,28 @@
         ),
         true,
       );
-      for (const x of [-5.5, 2.5]) {
-        const c = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.9, 0.9, 6.5, 24),
-          M.cell,
-        );
-        c.rotation.z = Math.PI / 2;
-        c.position.set(x, -4.6, -0.1);
-        add(slab, c, true);
-      }
+      // 2S LiPo pouch, about 48 Wh, for 3 to 4 hours off the dock
+      add(
+        slab,
+        at(
+          new THREE.Mesh(new THREE.BoxGeometry(15, 7, 0.8), M.cell),
+          -1,
+          -4.3,
+          -0.25,
+        ),
+        true,
+      );
+      // ESP32-C6 Zigbee board for the edge light, battery and docked state
+      add(
+        slab,
+        at(
+          new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.8, 0.15), M.pcb),
+          7.5,
+          2.5,
+          -0.4,
+        ),
+        true,
+      );
       for (const x of [-8.5, -3.5, 3.5, 8.5]) {
         add(
           slab,
