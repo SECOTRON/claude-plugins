@@ -10,8 +10,8 @@ kiosk_mode:
 
 title: Haard
 views:
-  - title: Thuis
-    path: thuis
+  - title: Thuis # codespell:ignore
+    path: thuis # codespell:ignore
     type: sections
     max_columns: 3
     dense_section_placement: true
