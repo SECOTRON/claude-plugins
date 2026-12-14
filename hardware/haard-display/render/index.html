@@ -473,6 +473,13 @@
         <h2>Audio, voice and light</h2>
         <ol>
           <li>
+            Infrared: three 940 nm IR LEDs and a 38 kHz IR receiver sit behind
+            IR-transparent ink in the top bezel, invisible from the front. The
+            tablet's ESP32-C6 sends and learns codes, so Home Assistant can
+            control the TV, air conditioning and older devices, about 8–10 m
+            from the dock or pointed by hand.
+          </li>
+          <li>
             Home Assistant Bluetooth proxy: a dedicated ESP32-S3 in the dock
             runs ESPHome's bluetooth_proxy, always on and in a fixed spot. It
             picks up BLE thermometers, plant sensors and locks, and can connect
@@ -1675,6 +1682,34 @@
           slab.add(sc);
         }
       }
+      // IR blaster: three 940 nm LEDs (centre + angled left/right) and a learning receiver behind the top bezel
+      for (const [ix, iy] of [
+        [-6.5, 0],
+        [6.5, 0],
+        [-1.2, 0],
+      ]) {
+        const irLed = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.15, 0.15, 0.4, 16),
+          new THREE.MeshStandardMaterial({
+            color: 0x5a1a22,
+            roughness: 0.3,
+            emissive: 0x3a0008,
+          }),
+        );
+        irLed.rotation.x = Math.PI / 2;
+        irLed.rotation.y = Math.abs(ix) < 3 ? 0 : Math.sign(ix) * 0.35;
+        add(slab, at(irLed, ix, H / 2 - 0.8 + iy, T / 2 - 0.35), true);
+      }
+      add(
+        slab,
+        at(
+          new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.3), M.sensor),
+          3.6,
+          H / 2 - 0.85,
+          T / 2 - 0.35,
+        ),
+        true,
+      );
       // knit hand loop across the back, held by two aluminium clips
       {
         const y = 2.0,
