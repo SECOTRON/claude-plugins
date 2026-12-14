@@ -283,9 +283,9 @@
   <header>
     <h1>Haard Lean <span>concept A, revision 2</span></h1>
     <p class="lede">
-      The screen leans flat against an angled knit dock. Switchable magnets lock
-      the two into one solid body, and a grip sensor on the back of the screen
-      unlocks them the moment you take hold of it.
+      The screen leans flat against an angled knit dock. A knit loop on the back
+      is the handle. Switchable magnets lock screen and dock into one solid
+      body, and slipping your hand into the loop unlocks them.
     </p>
   </header>
 
@@ -349,8 +349,8 @@
         <h2>How release works</h2>
         <ol>
           <li>
-            Copper pads inside the back of the screen (top edge and both sides)
-            sense your hand through the shell.
+            A conductive yarn panel woven into the loop senses your hand the
+            moment you slip it in.
           </li>
           <li>
             A touch chip in the screen pulls one pogo line low. This works even
@@ -875,6 +875,12 @@
         metalness: 0.2,
       }),
       cone: new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.8 }),
+      alu: new THREE.MeshPhysicalMaterial({
+        color: 0xc8cacc,
+        metalness: 1,
+        roughness: 0.28,
+        clearcoat: 0.3,
+      }),
       copper: new THREE.MeshStandardMaterial({
         color: 0xc77b48,
         metalness: 0.8,
@@ -1068,18 +1074,56 @@
         d.rotation.y = Math.PI;
         add(slab, d, false, false);
       }
-      // grip sensor pads (copper, inside the back shell; glow when touched)
-      const grip = [
-        [W - 5, 0.9, 0, H / 2 - 1.3],
-        [0.9, 8, -(W / 2 - 1.2), 2.5],
-        [0.9, 8, W / 2 - 1.2, 2.5],
-      ];
-      grip.forEach(([gw, gh, gx, gy]) => {
-        const g = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), M.copper);
-        g.position.set(gx, gy, -T / 2 - 0.01);
+      // knit hand loop across the back, held by two aluminium clips
+      {
+        const y = 2.0,
+          span = 15,
+          off = 1.15,
+          thk = 0.38,
+          bandH = 3.6,
+          n = 48;
+        const zAt = (x) => off * (1 - Math.pow((2 * x) / (span + 1.2), 6));
+        const band = new THREE.Shape();
+        for (let i = 0; i <= n; i++) {
+          const x = -span / 2 - 0.6 + ((span + 1.2) * i) / n;
+          i ? band.lineTo(x, zAt(x)) : band.moveTo(x, zAt(x));
+        }
+        for (let i = n; i >= 0; i--) {
+          const x = -span / 2 - 0.6 + ((span + 1.2) * i) / n;
+          band.lineTo(x, zAt(x) + thk);
+        }
+        const strapGeo = new THREE.ExtrudeGeometry(band, {
+          depth: bandH,
+          bevelEnabled: true,
+          bevelThickness: 0.12,
+          bevelSize: 0.1,
+          bevelSegments: 3,
+        });
+        strapGeo.rotateX(-Math.PI / 2);
+        add(
+          slab,
+          at(new THREE.Mesh(strapGeo, M.fabric), 0, y - bandH / 2, -T / 2),
+        );
+        for (const sgn of [-1, 1]) {
+          add(
+            slab,
+            at(
+              new THREE.Mesh(
+                new THREE.RoundedBoxGeometry(1.0, 4.2, 0.5, 3, 0.2),
+                M.alu,
+              ),
+              sgn * (span / 2 + 0.4),
+              y,
+              -T / 2 - 0.2,
+            ),
+          );
+        }
+        // sensing yarn panel on the outside of the loop (glows when touched)
+        const g = new THREE.Mesh(new THREE.PlaneGeometry(11, 2.6), M.copper);
+        g.position.set(0, y, -T / 2 - off - thk - 0.13);
         g.rotation.y = Math.PI;
         slab.add(g);
-      });
+      }
       // internals
       add(
         slab,
@@ -1374,7 +1418,7 @@
         if (state.seq === "lift") {
           if (t < 0.7) {
             grip(Math.min(1, t / 0.3));
-            status("warn", "Hand detected on the grip sensor.");
+            status("warn", "Hand detected in the loop.");
             M.led.color.setHex(LED.release);
           } else if (t < 1.1) {
             epm(false);
