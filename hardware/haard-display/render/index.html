@@ -355,25 +355,27 @@
       </div>
       <hr />
       <div class="group">
-        <h2>Audio and light</h2>
+        <h2>Audio, voice and light</h2>
         <ol>
           <li>
-            The dock is a standalone wireless speaker. An ESP32 running
-            squeezelite-esp32 plays Bluetooth from any phone, AirPlay, Spotify
-            Connect and Music Assistant.
+            Docked, the screen's sound goes over the pogo pins (USB) to the
+            dock's far-field mic array and amplifier. The big speakers and the
+            mic array are wired in.
           </li>
           <li>
-            The screen streams its own sound to the dock over Bluetooth, docked
-            or not. Android corrects the delay so video stays in sync.
+            Only while docked, the dock is also a Bluetooth speaker that phones
+            and laptops can pair with. Their music is mixed in and ducks
+            automatically when the voice assistant talks.
           </li>
           <li>
-            A second chip, an ESP32-C6, runs ESPHome for the magnets, sensors
-            and the RGBW light. It also acts as a Zigbee router, so it
-            strengthens your Zigbee network.
+            Lifted off, the screen switches to its own 1 W speaker and two
+            microphones. The dock stops advertising Bluetooth until the screen
+            is back.
           </li>
           <li>
-            The light is an RGBW LED strip under the dock. It washes the table
-            with colour and glows softly through the knit.
+            The dock joins your Zigbee network as a router, through an ESP32-C6.
+            It shows up in Home Assistant as an RGBW light, a magnet lock, a
+            docked sensor and a release button.
           </li>
         </ol>
       </div>
@@ -1120,6 +1122,37 @@
         d.rotation.y = Math.PI;
         add(slab, d, false, false);
       }
+      // two microphone holes in the top bezel and a speaker grille on the back
+      for (const x of [-5, 5]) {
+        add(
+          slab,
+          at(
+            new THREE.Mesh(new THREE.CircleGeometry(0.07, 16), M.pad),
+            x,
+            H / 2 - 0.85,
+            T / 2 + 0.008,
+          ),
+          false,
+          false,
+        );
+      }
+      for (let gx = 0; gx < 7; gx++)
+        for (let gy = 0; gy < 3; gy++) {
+          const d = new THREE.Mesh(new THREE.CircleGeometry(0.08, 12), M.pad);
+          d.position.set(
+            8.0 + gx * 0.4 + (gy % 2) * 0.2,
+            -6.6 + gy * 0.35,
+            -T / 2 - 0.006,
+          );
+          d.rotation.y = Math.PI;
+          add(slab, d, false, false);
+        }
+      const spk = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.0, 1.0, 0.5, 24),
+        M.cone,
+      );
+      spk.rotation.x = Math.PI / 2;
+      add(slab, at(spk, 9.2, -6.25, -0.45), true);
       // knit hand loop across the back, held by two aluminium clips
       {
         const y = 2.0,
@@ -1516,7 +1549,7 @@
             lift.p = ease(Math.min(1, (t - 1.1) / 1.3));
             status(
               "idle",
-              "Screen lifted off. It now runs on its own battery.",
+              "Lifted off. Own battery, speaker and mics. Dock Bluetooth pairing is off.",
             );
             M.led.color.setHex(LED.free);
           } else {
@@ -1539,7 +1572,10 @@
             M.led.color.setHex(LED.detect);
           } else if (t < 2.3) {
             epm(true);
-            status("", "Lock pulse sent. Docked, locked and charging.");
+            status(
+              "",
+              "Locked and charging. Dock speakers wired in, Bluetooth pairing open.",
+            );
             M.led.color.setHex(LED.locked);
           } else {
             state.lifted = false;
