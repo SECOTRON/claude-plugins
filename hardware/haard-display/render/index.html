@@ -481,11 +481,16 @@
             from the dock or pointed by hand.
           </li>
           <li>
-            Home Assistant Bluetooth proxy: a dedicated ESP32-S3 in the dock
-            runs ESPHome's bluetooth_proxy, always on and in a fixed spot. It
-            picks up BLE thermometers, plant sensors and locks, and can connect
-            to them. Keeping it on its own chip stays clear of the Bluetooth
-            audio and Zigbee radios.
+            Bluetooth plug-in (Founders edition): a hidden accessory bay under
+            the dock takes an off-the-shelf ESP32 audio board that the customer
+            buys, flashed with the open Haard firmware from a web flasher. It is
+            the Bluetooth speaker receiver that phones pair with, and the Home
+            Assistant Bluetooth proxy, in one. The bay gives it power and a
+            line-level audio path into the amplifier. Because the Bluetooth
+            hardware is not sold with Haard, no SIG listing is needed. The
+            volume editions build both functions in and pay the listing once. In
+            the tablet, an M.2 slot behind the battery hatch takes a Wi-Fi +
+            Bluetooth card for headphones and keyboards.
           </li>
           <li>
             Docked, the screen's sound goes over the pogo pins (USB) to the
