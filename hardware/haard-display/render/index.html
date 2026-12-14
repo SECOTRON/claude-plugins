@@ -385,6 +385,11 @@
           </li>
           <li>Tablet, front: a sliding camera cover.</li>
           <li>
+            Tablet, left side: a USB-C port for charging away from the dock (USB
+            Power Delivery up to 45 W), for keyboards and storage, and on the
+            Orange Pi 5 for an external monitor.
+          </li>
+          <li>
             Dock, top: a hidden touch area under the knit. Tap to stop alarms or
             pause, hold to open Bluetooth pairing for 2 minutes.
           </li>
@@ -1244,6 +1249,13 @@
           0.2,
         ),
       );
+      // USB-C port on the left side, lower half
+      const usbC = new THREE.Mesh(
+        new THREE.ShapeGeometry(roundRect(0.34, 0.92, 0.16), 12),
+        M.pad,
+      );
+      usbC.rotation.y = -Math.PI / 2;
+      add(slab, at(usbC, -W / 2 - 0.006, -3.5, 0.2), false, false);
       add(
         slab,
         at(
