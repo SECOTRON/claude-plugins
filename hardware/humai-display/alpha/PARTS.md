@@ -1,4 +1,6 @@
-# Haard Lean hybrid alpha: parts list (1 unit)
+# Humai Lean hybrid alpha: parts list (1 unit)
+
+> **Confidential: for internal use only.** Do not share outside the Humai team.
 
 Researched 15 December 2026. Prices change and several listings were cached:
 check stock and price before ordering.

@@ -20,5 +20,5 @@ node_modules/
 __pycache__/
 *.pyc
 .venv/
-hardware/haard-display/cad/out/
+hardware/humai-display/cad/out/
 __pycache__/

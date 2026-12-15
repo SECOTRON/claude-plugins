@@ -1,4 +1,5 @@
-"""Haard Lean - hybrid alpha housings, v0.2 (CadQuery).
+# Confidential: for internal use only.
+"""Humai Lean - hybrid alpha housings, v0.2 (CadQuery).
 
 The hybrid alpha has the final look but is built from off-the-shelf modules,
 so the tablet is 30 mm thick instead of the final 18 mm. Units: mm.
@@ -21,7 +22,7 @@ collisions, assembly paths, screw alignment and printer bed size.
 Dimensions marked EST in P come from estimates: measure the real part and
 update before printing.
 
-Run: python haard_alpha.py [outdir]
+Run: python humai_alpha.py [outdir]
 """
 
 import math

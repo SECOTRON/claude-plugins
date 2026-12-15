@@ -1,6 +1,8 @@
-# Haard Lean hybrid alpha: wiring (v0.2)
+# Humai Lean hybrid alpha: wiring (v0.2)
 
-This document matches `PARTS.md`, `ASSEMBLY.md` and `cad/haard_alpha.py`
+> **Confidential: for internal use only.** Do not share outside the Humai team.
+
+This document matches `PARTS.md`, `ASSEMBLY.md` and `cad/humai_alpha.py`
 v0.2. Pin names come from the vendors' published pin maps (December 2026).
 Anything still unproven is listed in section 9; test those items on the bench
 before anything goes into a housing.

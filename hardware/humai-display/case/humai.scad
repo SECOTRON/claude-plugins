@@ -1,4 +1,5 @@
-// Haard: open-source 10.1" smart display case
+// Confidential: for internal use only.
+// Humai: open-source 10.1" smart display case
 // Fabric-wrapped speaker base, walnut end caps, walnut screen frame.
 //
 // Units: mm. Axes: X = width, Y = depth (front is -Y), Z = up.

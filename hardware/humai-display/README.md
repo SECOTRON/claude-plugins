@@ -1,12 +1,17 @@
-# Haard: open-source smart display
+# Humai: open-source smart display
+
+> **Confidential: for internal use only.** Do not share outside the Humai team.
+
+**Humai** comes from _human_ + _AI_. Say it as "hu-MAI", or as
+"Who'm I".
 
 A 10.1" smart display you build yourself, an open alternative to the Echo Show
 11 and the Pixel Tablet dock. It has a fabric-wrapped speaker base, oiled wood
 end caps and a wood frame that floats above the base and leans back 18°. It runs
 Home Assistant with local voice.
 
-- `case/haard.scad`: parametric OpenSCAD model of every part
-- `home-assistant/themes/haard.yaml`: matching HA theme (light and dark)
+- `case/humai.scad`: parametric OpenSCAD model of every part
+- `home-assistant/themes/humai.yaml`: matching HA theme (light and dark)
 - `home-assistant/dashboard.yaml`: kiosk dashboard for 1280 × 800
 - `render/index.html`: interactive 3D render with switchable wood, fabric and
   screen modes
@@ -39,7 +44,7 @@ proper speaker cloth work well.
 ## Build
 
 1. **Measure your display** and set `lcd_w`, `lcd_h`, `lcd_t`, `view_w` and
-   `view_h` at the top of `haard.scad`. Also check `mic_spacing` against your
+   `view_h` at the top of `humai.scad`. Also check `mic_spacing` against your
    mic board.
 2. **Print** `part = "base"` and `part = "bottom"` in PETG. Use 3 walls and 15 %
    gyroid infill, with supports only for the stem sleeve.

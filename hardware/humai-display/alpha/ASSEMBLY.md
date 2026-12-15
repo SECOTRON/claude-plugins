@@ -1,6 +1,8 @@
-# Haard Lean hybrid alpha: build guide (v0.2)
+# Humai Lean hybrid alpha: build guide (v0.2)
 
-This guide matches `cad/haard_alpha.py` v0.2. The model checks itself every
+> **Confidential: for internal use only.** Do not share outside the Humai team.
+
+This guide matches `cad/humai_alpha.py` v0.2. The model checks itself every
 time it runs: every module fits, the bezel and the dock base can go on along
 their real paths, and the screw columns line up with their inserts. It cannot
 check what only a real part shows, so **step 0 is not optional**.
@@ -10,7 +12,7 @@ check what only a real part shows, so **step 0 is not optional**.
 ## 0. Before you print: measure and update
 
 These dimensions are estimates (marked `EST` in `P` at the top of
-`cad/haard_alpha.py`). Measure each part with calipers, update the value, run
+`cad/humai_alpha.py`). Measure each part with calipers, update the value, run
 the script again and check that it still ends with `RESULT all checks passed`.
 
 | Part                                 | Parameter(s)                    | What to measure                             |
@@ -43,7 +45,7 @@ driver ring. Check the fit with the real parts before printing the big pieces.
 | `bay_hatch`      | 1   | PETG                    | Any printer                                        |                                               |
 | `sensor_chamber` | 1   | PETG                    | Any printer                                        | Open side down                                |
 
-Export with `python haard_alpha.py out` (STEP + STL in `cad/out/`).
+Export with `python humai_alpha.py out` (STEP + STL in `cad/out/`).
 Wall settings for FDM: 4 perimeters, 25 % gyroid infill, 0.2 mm layers.
 
 ## 2. Fasteners and small parts

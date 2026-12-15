@@ -1,3 +1,4 @@
+# Confidential: for internal use only.
 """Render PNG previews: every printed part, plus exploded tablet and dock views
 with the module placeholders. Uses trimesh + matplotlib (no OpenGL needed).
 
@@ -12,7 +13,7 @@ import cadquery as cq
 import matplotlib
 
 matplotlib.use("Agg")
-import haard_alpha as ha  # noqa: E402
+import humai_alpha as ha  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import trimesh  # noqa: E402
@@ -82,7 +83,7 @@ def main():
             elev,
             azim,
         )
-    fig.suptitle("Haard Lean hybrid alpha v0.2 - printed parts", fontsize=15)
+    fig.suptitle("Humai Lean hybrid alpha v0.2 - printed parts", fontsize=15)
     fig.tight_layout()
     fig.savefig(out / "alpha-v0.2-parts.png")
 

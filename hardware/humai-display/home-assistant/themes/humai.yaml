@@ -1,11 +1,12 @@
-# Haard theme for Home Assistant
-# Warm walnut and linen palette that matches the Haard case.
-# Install: copy to /config/themes/haard.yaml, make sure configuration.yaml has
+# Confidential: for internal use only.
+# Humai theme for Home Assistant
+# Warm walnut and linen palette that matches the Humai case.
+# Install: copy to /config/themes/humai.yaml, make sure configuration.yaml has
 #   frontend:
 #     themes: !include_dir_merge_named themes
-# then run "Reload themes" and pick "Haard" in the profile of the kiosk user.
+# then run "Reload themes" and pick "Humai" in the profile of the kiosk user.
 ---
-Haard:
+Humai:
   # ---- shared ----
   primary-font-family: "'Manrope', 'Inter', system-ui, sans-serif"
   paper-font-common-base_-_font-family: var(--primary-font-family)
@@ -18,18 +19,18 @@ Haard:
   mush-chip-height: 40px
   mush-chip-border-radius: 20px
   mush-spacing: 14px
-  state-icon-color: var(--haard-muted)
+  state-icon-color: var(--humai-muted)
   app-header-background-color: transparent
   app-header-text-color: var(--primary-text-color)
 
   modes:
     light:
-      haard-bg: "#efe9e1"
-      haard-surface: "#f8f4ee"
-      haard-walnut: "#6b4428"
-      haard-brass: "#b0894f"
-      haard-sage: "#7d8c74"
-      haard-muted: "#8a7d70"
+      humai-bg: "#efe9e1"
+      humai-surface: "#f8f4ee"
+      humai-walnut: "#6b4428"
+      humai-brass: "#b0894f"
+      humai-sage: "#7d8c74"
+      humai-muted: "#8a7d70"
       primary-color: "#6b4428"
       accent-color: "#b0894f"
       primary-background-color: "#efe9e1"
@@ -56,12 +57,12 @@ Haard:
       mush-rgb-green: 125, 140, 116
 
     dark:
-      haard-bg: "#17120e"
-      haard-surface: "#221b16"
-      haard-walnut: "#8a5a36"
-      haard-brass: "#d6ae6e"
-      haard-sage: "#9fb095"
-      haard-muted: "#9c8f82"
+      humai-bg: "#17120e"
+      humai-surface: "#221b16"
+      humai-walnut: "#8a5a36"
+      humai-brass: "#d6ae6e"
+      humai-sage: "#9fb095"
+      humai-muted: "#9c8f82"
       primary-color: "#d6ae6e"
       accent-color: "#d6ae6e"
       primary-background-color: "#17120e"

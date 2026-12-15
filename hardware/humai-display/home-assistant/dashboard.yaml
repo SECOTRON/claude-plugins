@@ -1,4 +1,5 @@
-# Haard kiosk dashboard (1280 x 800 landscape)
+# Confidential: for internal use only.
+# Humai kiosk dashboard (1280 x 800 landscape)
 # Needs from HACS: Mushroom, card-mod, kiosk-mode.
 # Create a new dashboard, open the raw configuration editor and paste this.
 # Replace every entity id marked "# <- yours" with your own.
@@ -8,7 +9,7 @@ kiosk_mode:
   admin_settings:
     kiosk: false # admins still get the normal UI on other devices
 
-title: Haard
+title: Humai
 views:
   - title: Thuis # codespell:ignore
     path: thuis # codespell:ignore
@@ -65,7 +66,7 @@ views:
                 icon: mdi:microphone-off
                 icon_color: red
                 content: Mic uit
-                entity: switch.haard_mic_mute # <- yours (hardware mute on the right cap)
+                entity: switch.humai_mic_mute # <- yours (hardware mute on the right cap)
                 tap_action:
                   action: none
                 card_mod:
@@ -118,7 +119,7 @@ views:
       - type: grid
         cards:
           - type: custom:mushroom-media-player-card
-            entity: media_player.haard # <- yours (Music Assistant player on this device)
+            entity: media_player.humai # <- yours (Music Assistant player on this device)
             name: Muziek
             use_media_info: true
             show_volume_level: true
