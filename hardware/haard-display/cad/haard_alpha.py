@@ -388,9 +388,9 @@ def drv_axis(sx):
 
 
 PR_C = (0.0, -50.0)
-AMP = (-85, -40, -72, -37)  # x0, x1, z0, z1 (Louder-ESP32-mini EST)
+AMP = (-85, -40, -72, -37)  # x0, x1, z0, z1 (USB hub + PCM2902 sound card EST)
 BAY = (42, 108, -86, -42)
-CTRL = (35, 80, -38, -12)  # XIAO C6 + H-bridge perfboard
+CTRL = (35, 80, -38, -12)  # XIAO C6 + coil MOSFETs perfboard
 CHAMBER = (-109, -89, -86, -60)
 USBIN_X = -60.0
 
@@ -495,7 +495,7 @@ def dock_base():
     for x, z in DOCK_BOSSES:
         plate = plate.cut(cyl(1.45, 10, (x, -1, z), (0, 1, 0)))
         plate = plate.cut(cyl(2.8, 1.6, (x, -0.01, z), (0, 1, 0)))
-    # cradles for amp, controller perfboard and chamber footprint
+    # cradles for USB hub/sound card, controller perfboard and chamber footprint
     plate = plate.union(base_cradle(*AMP))
     plate = plate.union(base_cradle(*CTRL))
     # underside: 4 feet recesses (2 mm, two of them on the bay hatch), front LED groove, badge
@@ -602,7 +602,7 @@ def dock_modules():
         "passive radiator": cyl(
             P["pr_od"] / 2, P["pr_depth"], (PR_C[0], 3, PR_C[1]), (0, 1, 0)
         ),
-        "amplifier": box(AMP[0], AMP[1], 3, 15, AMP[2], AMP[3]),
+        "USB hub + sound card": box(AMP[0], AMP[1], 3, 15, AMP[2], AMP[3]),
         "controller board": box(CTRL[0], CTRL[1], 3, 14, CTRL[2], CTRL[3]),
         "supercaps": box(42, 72, 16, 26, -35, -25),
         "plug-in board": box(50, 100, 3, 17, -78, -50),
@@ -639,7 +639,7 @@ TABLET_ON_BEZEL = set(TOPBAND) | {"glass", "display panel"}
 DOCK_ON_BASE = {
     "ballast",
     "passive radiator",
-    "amplifier",
+    "USB hub + sound card",
     "controller board",
     "supercaps",
     "plug-in board",

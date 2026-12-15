@@ -33,23 +33,24 @@ and converted at £1 ≈ €1.17, **EST** = estimate.
 
 ## Dock
 
-| Part                | Product                                                            | Where                                                                                                                | €         | Qty   | Notes                                                                            |
-| ------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | --------- | ----- | -------------------------------------------------------------------------------- |
-| Mic array           | Seeed ReSpeaker XVF3800 USB 4-Mic                                  | Seeed (~$49.99)                                                                                                      | ~55 F$    | 1     | 99 mm round                                                                      |
-| Amplifier           | Sonocotta Louder-ESP32-mini (TAS5805M)                             | [Tindie](https://www.tindie.com/products/sonocotta/louder-esp32-mini/)                                               | ~13 F$    | 1     | Has its own ESP32; plan the audio source                                         |
-| Drivers             | Dayton CE40P-8                                                     | [Soundimports](https://www.soundimports.eu/en/dayton-audio-ce40p-8.html)                                             | 8.25 F    | 2     | 2 W RMS: limit gain in DSP                                                       |
-| Passive radiator    | Dayton ND65-PR                                                     | [Soundimports](https://www.soundimports.eu/en/nd65-pr.html)                                                          | 24.95 F   | 1     |                                                                                  |
-| Zigbee MCU          | Seeed XIAO ESP32-C6                                                | Kiwi Electronics                                                                                                     | 6.88 F    | 1     |                                                                                  |
-| CO₂                 | Adafruit SCD-41                                                    | [The Pi Hut](https://thepihut.com/products/adafruit-scd-41-ndir-co2-temperature-and-humidity-sensor-stemma-qt-qwiic) | ~52.70 F£ | 1     |                                                                                  |
-| VOC/NOx             | Adafruit SGP41                                                     | Jameco                                                                                                               | ~22.30 F$ | 1     |                                                                                  |
-| Temp/humidity       | Adafruit SHT45                                                     | Berrybase                                                                                                            | 13.75 F   | 1     |                                                                                  |
-| Pressure            | Adafruit BMP390                                                    | [Adafruit](https://www.adafruit.com/product/4816)                                                                    | ~9.40 F$  | 1     |                                                                                  |
-| RGBW light          | SK6812 RGBW strip 1 m                                              | The Pi Hut                                                                                                           | ~17 F£    | 1     |                                                                                  |
-| Hall sensor         | Hall sensor breakout                                               | —                                                                                                                    | 4 EST     | 1     |                                                                                  |
-| Coil magnets        | 4× N52 20×10×3, steel cups, 0.3 mm enamel wire                     | —                                                                                                                    | 22 EST    | 1 set | Wound by hand                                                                    |
-| Driver + capacitors | H-bridge (DRV8871 class) + 2 × 10 F 2.7 V supercaps with balancing | DigiKey / Mouser                                                                                                     | ~12 EST   | 1     | Sized for a 2 A × 2 s release at 5 V; the 500 F cells first listed are oversized |
-| Ballast             | Steel plate 150×40×6 mm, laser cut                                 | Local metal shop                                                                                                     | 15 EST    | 1     |                                                                                  |
-| Feet, PD trigger    | Silicone feet, 20 V USB-C PD trigger board                         | —                                                                                                                    | 8 EST     | 1     |                                                                                  |
+| Part                     | Product                                                                       | Where                                                                                                                | €         | Qty   | Notes                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------- | ----- | -------------------------------------------------------------------------------------- |
+| Mic array                | Seeed ReSpeaker XVF3800 USB 4-Mic                                             | Seeed (~$49.99)                                                                                                      | ~55 F$    | 1     | 99 mm round                                                                            |
+| USB hub + sound card     | FE1.1s 4-port USB 2.0 hub module + PCM2902 USB sound card with stereo line in | AliExpress                                                                                                           | ~11 EST   | 1     | Replaces the Louder-ESP32-mini: it has no line input (see WIRING.md section 0)         |
+| Drivers                  | Dayton CE40P-8                                                                | [Soundimports](https://www.soundimports.eu/en/dayton-audio-ce40p-8.html)                                             | 8.25 F    | 2     | 2 W RMS: limit gain in DSP                                                             |
+| Passive radiator         | Dayton ND65-PR                                                                | [Soundimports](https://www.soundimports.eu/en/nd65-pr.html)                                                          | 24.95 F   | 1     |                                                                                        |
+| Zigbee MCU               | Seeed XIAO ESP32-C6                                                           | Kiwi Electronics                                                                                                     | 6.88 F    | 1     |                                                                                        |
+| CO₂                      | Adafruit SCD-41                                                               | [The Pi Hut](https://thepihut.com/products/adafruit-scd-41-ndir-co2-temperature-and-humidity-sensor-stemma-qt-qwiic) | ~52.70 F£ | 1     |                                                                                        |
+| VOC/NOx                  | Adafruit SGP41                                                                | Jameco                                                                                                               | ~22.30 F$ | 1     |                                                                                        |
+| Temp/humidity            | Adafruit SHT45                                                                | Berrybase                                                                                                            | 13.75 F   | 1     |                                                                                        |
+| Pressure                 | Adafruit BMP390                                                               | [Adafruit](https://www.adafruit.com/product/4816)                                                                    | ~9.40 F$  | 1     |                                                                                        |
+| RGBW light               | SK6812 RGBW strip 1 m                                                         | The Pi Hut                                                                                                           | ~17 F£    | 1     |                                                                                        |
+| Hall sensor              | Hall sensor breakout                                                          | —                                                                                                                    | 4 EST     | 1     |                                                                                        |
+| Dock touch               | SparkFun AT42QT1011 breakout                                                  | SparkFun                                                                                                             | ~5.20 F$  | 1     | Touch area on the dock top                                                             |
+| Coil magnets             | 4× N52 20×10×3, steel cups, 0.3 mm enamel wire                                | —                                                                                                                    | 22 EST    | 1 set | Wound by hand                                                                          |
+| Coil driver + capacitors | 2 × AO3400A MOSFET, 2 × SS34 diode + 2 × 10 F 2.7 V supercaps with balancing  | DigiKey / Mouser                                                                                                     | ~12 EST   | 1     | MOSFETs replace the DRV8871, which needs ≥ 6.5 V; sized for a 2 A × 2 s release at 5 V |
+| Ballast                  | Steel plate 150×40×6 mm, laser cut                                            | Local metal shop                                                                                                     | 15 EST    | 1     |                                                                                        |
+| Feet, PD trigger         | Silicone feet, 15 V USB-C PD trigger board                                    | —                                                                                                                    | 8 EST     | 1     |                                                                                        |
 
 ## Bluetooth plug-in (bought by the customer in the Founders edition)
 
@@ -59,31 +60,32 @@ and converted at £1 ≈ €1.17, **EST** = estimate.
 
 ## Housings, mechanics, power
 
-| Part                                                  | €       | Notes                                                |
-| ----------------------------------------------------- | ------- | ---------------------------------------------------- |
-| Tablet shell + bezel + light ring, MJF                | ~65 EST | JLC3DP PA12, about $0.275/g                          |
-| Dock shell + base, MJF                                | ~85 EST |                                                      |
-| Shipping + import VAT for prints                      | ~25 EST |                                                      |
-| Aluminium heat spreader, laser cut                    | ~45 EST |                                                      |
-| Knit fabric, conductive yarn, clips                   | ~30 EST | Acoustically transparent fabric                      |
-| Screws + M2.5 heat-set inserts kit                    | ~20 EST |                                                      |
-| Flat HDMI ribbon kit + 15 cm USB cable for touch      | ~12 EST | A normal HDMI cable does not fit in the 30 mm tablet |
-| Screws, inserts, VHB tape, silicone (see ASSEMBLY.md) | ~25 EST |                                                      |
-| 65 W USB-C PD charger                                 | ~30 EST |                                                      |
-| Cables: USB-C, JST, FFC, wire                         | ~40 EST |                                                      |
+| Part                                                                                                                                  | €       | Notes                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------- |
+| Tablet shell + bezel + light ring, MJF                                                                                                | ~65 EST | JLC3DP PA12, about $0.275/g                          |
+| Dock shell + base, MJF                                                                                                                | ~85 EST |                                                      |
+| Shipping + import VAT for prints                                                                                                      | ~25 EST |                                                      |
+| Aluminium heat spreader, laser cut                                                                                                    | ~45 EST |                                                      |
+| Knit fabric, conductive yarn, clips                                                                                                   | ~30 EST | Acoustically transparent fabric                      |
+| Screws + M2.5 heat-set inserts kit                                                                                                    | ~20 EST |                                                      |
+| Flat HDMI ribbon kit + 15 cm USB cable for touch                                                                                      | ~12 EST | A normal HDMI cable does not fit in the 30 mm tablet |
+| Screws, inserts, VHB tape, silicone (see ASSEMBLY.md)                                                                                 | ~25 EST |                                                      |
+| Power and signal small parts: 3 more bucks, 15 V PD trigger, fuses, 2 × 74AHCT1G125, SS54, USBLC6-2, AO3400A, resistors, XT30, JST-PH | ~35 EST | Full list per net in WIRING.md                       |
+| 65 W USB-C PD charger                                                                                                                 | ~30 EST |                                                      |
+| Cables: USB-C, JST, FFC, wire                                                                                                         | ~40 EST |                                                      |
 
 ## Totals
 
 | Group                      | €           |
 | -------------------------- | ----------- |
 | Tablet                     | ≈ 460       |
-| Dock                       | ≈ 328       |
+| Dock                       | ≈ 331       |
 | Bluetooth plug-in          | ≈ 27        |
 | Housings and mechanics     | ≈ 270       |
-| Power and cables           | ≈ 70        |
-| **Total**                  | **≈ 1,155** |
-| +15 % contingency          | ≈ 173       |
-| **Total with contingency** | **≈ 1,330** |
+| Power and cables           | ≈ 105       |
+| **Total**                  | **≈ 1,193** |
+| +15 % contingency          | ≈ 179       |
+| **Total with contingency** | **≈ 1,372** |
 
 ## Known risks
 
@@ -96,3 +98,5 @@ and converted at £1 ≈ €1.17, **EST** = estimate.
 4. Capacitive sensing through knit will need tuning.
 5. The IP2368 board is a power-bank chip: test running the board while
    charging, under load.
+6. Adafruit publishes no current rating for the pogo connector; the alpha
+   puts 3 A at 5 V through two pins. Bench-test it (WIRING.md section 9).

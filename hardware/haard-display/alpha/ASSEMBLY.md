@@ -22,7 +22,7 @@ the script again and check that it still ends with `RESULT all checks passed`.
 | Adafruit 5469 magnetic connector     | `pogo_w`, `pogo_h`              | Face outline of both halves                 |
 | Dayton ND65-PR passive radiator      | `pr_od`, `pr_cut`, hole pattern | Flange, cut-out, screw holes                |
 | Coil magnet (N52 + cup + coil)       | `mag_d`, `mag_t`                | Finished diameter and height after winding  |
-| Louder-ESP32-mini, Olimex ESP32-ADF  | `AMP`, `BAY` boxes              | Outline and height                          |
+| USB hub + PCM2902, Olimex ESP32-ADF  | `AMP`, `BAY` boxes              | Outline and height                          |
 | Switches (tact, rocker, slide)       | side openings                   | Actuator size and height above the board    |
 
 Then print a **test coupon** first (about €20–40, see section 1): one tablet
@@ -130,9 +130,9 @@ Work with the shell upside down.
 4. **Microphone board:** screw the XVF3800 to the 3 posts under the top
    (M2.5 × 6), mics up, aligned with the 4 holes.
 5. **Base, top side:** lay the steel ballast in its pocket, mount the passive
-   radiator over its opening (4 × M3 × 8 with nuts), and tape the amplifier
-   and the controller perfboard (XIAO C6, H-bridge, supercaps) into their
-   cradles. Glue the sensor chamber over the air sensors, its open side to
+   radiator over its opening (4 × M3 × 8 with nuts), and tape the USB hub
+   and sound card and the controller perfboard (XIAO C6, coil MOSFETs,
+   supercaps) into their cradles. Glue the sensor chamber over the air sensors, its open side to
    the rear vents, and seal it with silicone.
 6. **Base, underside:** glue the RGBW strip into the front groove, the badge
    into its recess, and 3 feet into their recesses (the 4th goes on the bay
@@ -146,22 +146,11 @@ Work with the shell upside down.
 10. **Plug-in:** flash the Olimex ESP32-ADF, set it into the bay from below,
     connect it, and screw on the bay hatch (2 × M2 × 4).
 
-## 7. Wiring overview
+## 7. Wiring
 
-A full wiring diagram is the next document. Overview:
-
-| From                 | To                                                                                        | How                                |
-| -------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------- |
-| Battery (2S)         | IP2368 board → 5 V 5 A buck                                                               | Fused (5 A), XT30 or JST-VH        |
-| 5 V buck             | ROCK 4D, display driver, XIAO C6                                                          | Short 0.5 mm² wires                |
-| USB-C port (side)    | IP2368 input                                                                              | Charging from any USB-C PD charger |
-| Pogo (8 pins)        | IP2368 input (2 × power, 2 × GND), USB D+/D− to ROCK 4D, loop sensor and mute to the dock |                                    |
-| ROCK 4D              | Display driver (flat HDMI), touch (USB), camera (USB), MAX98357A (I2S), mics (I2S)        |                                    |
-| XIAO C6 (tablet)     | Radar (UART), light, IMU, LED strip, IR, loop touch chip, mute switch                     | I2C + GPIO                         |
-| Dock USB-C PD (20 V) | PD trigger → 5 V / 12 V rails, pogo power, amplifier                                      | Fused                              |
-| XIAO C6 (dock)       | H-bridge (coils), hall sensor, RGBW strip, air sensors (I2C)                              | Supercaps on the coil supply       |
-| XVF3800 (USB)        | Pogo USB lines → ROCK 4D                                                                  | Through the pogo connector         |
-| Amplifier            | Drivers + passive radiator path                                                           | Line in from the plug-in board     |
+Follow [WIRING.md](WIRING.md): block diagram, pogo pinout, power, and every
+pin of the ROCK 4D and both XIAO C6 boards. Bench-test the items in its
+section 9 before anything goes into a housing.
 
 ## 8. First power-on and battery safety
 
@@ -173,7 +162,6 @@ A full wiring diagram is the next document. Overview:
 
 ## 9. Still open
 
-- Wiring diagram with pin assignments (next).
 - Exact hole patterns of the driver board, radiator and switches (step 0).
 - Thermal test: the ROCK 4D under load inside the closed shell.
 - Firmware for both XIAO C6 boards and the plug-in.
